@@ -449,5 +449,6 @@ function saveHistory(a){var p=loadProgress();p.attempts=a;if(typeof studentName!
 function confirmReset(){if(confirm('Start the exam again? / إعادة الاختبار؟'))startQuiz();}
 function clearHistory(){if(confirm('Clear the saved parent report? / مسح التقرير؟')){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(STORAGE_KEY+'_v2');show('intro');try{renderFormStatus();}catch(e){};}}
 </script>
+<script src="cloud.js"></script>
 </body>
 </html>

@@ -377,5 +377,6 @@ function saveHistory(a){var p=loadProgress();p.attempts=a;if(typeof studentName!
 function confirmReset(){if(confirm('هل تريد إعادة الاختبار من البداية؟'))startQuiz();}
 function clearHistory(){if(confirm('مسح تقرير وليّ الأمر المحفوظ؟')){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(STORAGE_KEY+'_v2');show('intro');try{renderFormStatus();}catch(e){};}}
 </script>
+<script src="cloud.js"></script>
 </body>
 </html>
