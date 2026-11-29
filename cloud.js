@@ -3,7 +3,10 @@
 (function(){
 'use strict';
 var PREFIX='kskids';
-var CLOUD=''; /* empty = save on this device only. Put the study site's own Firestore address here. */
+/* Put the study site's own Firebase Project ID here. Empty = save on this device only. */
+var PROJECT='';
+var BASE=PROJECT?'https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/':'';
+var CLOUD=BASE?BASE+'ks_progress/':'';
 var LIMIT=900000; /* bytes: Arabic letters take 2 bytes each */
 var PAGE=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
 
@@ -23,6 +26,15 @@ function count(p){return Object.keys(p.subjects||{}).reduce(function(n,k){return
 function makeId(name,pin){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(PREFIX+'|'+slug(name)+'|'+pin)).then(function(b){
     return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('').slice(0,40);});
+}
+
+/* Parent's list: name + PIN, readable only in the Firebase console. The rules allow "create" only,
+   so a repeat sign-in is refused (already listed) and the site can never read the list. */
+function register(id,name,pin){
+  if(!BASE)return Promise.resolve();
+  var send=fetch(BASE+'ks_accounts/'+id,{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{name:{stringValue:name},pin:{stringValue:pin},t:{integerValue:String(Date.now())}}})}).catch(function(){});
+  return Promise.race([send,new Promise(function(r){setTimeout(r,4000);})]);
 }
 
 /* ---------- cleaning and merging ---------- */
@@ -117,7 +129,7 @@ function gate(){
   var note=el('p',{id:'ks-note'});
   var extra=el('div',{});
   var start=el('button',{'class':'ks-btn',type:'button',id:'ks-start'},'دخول');
-  function finish(id,n,msg){S.set('ks:user',{id:id,name:n});if(!S.get(pKey(id)))S.set(pKey(id),blank(n));if(msg)S.set('ks:msg',msg);location.reload();}
+  function finish(id,n,msg){start.disabled=true;extra.textContent='';register(id,n,digits(pin.value)).then(function(){S.set('ks:user',{id:id,name:n});if(!S.get(pKey(id)))S.set(pKey(id),blank(n));if(msg)S.set('ks:msg',msg);location.reload();});}
   function go(){
     var n=name.value.trim(),p=digits(pin.value);extra.textContent='';
     if(n.length<2){note.textContent='فضلاً اكتب اسمك';return;}
@@ -137,7 +149,7 @@ function gate(){
   }
   function ask(id,n,msg,label){note.textContent=msg;start.disabled=false;extra.appendChild(el('button',{'class':'ks-btn alt',type:'button',id:'ks-new',onclick:function(){finish(id,n,'');}},label));}
   name.onkeydown=function(e){if(e.key==='Enter')pin.focus();};pin.onkeydown=function(e){if(e.key==='Enter')go();};start.onclick=go;
-  var g=el('div',{'class':'ks-gate'},el('div',{'class':'ks-card'},el('h2',{},'👋 أهلاً بك'),el('p',{},(CLOUD?'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك أونلاين. ':'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك على هذا الجهاز. ')+'استخدم الاسم والرقم نفسيهما في كل مرة.'),name,pin,start,note,extra));
+  var g=el('div',{'class':'ks-gate'},el('div',{'class':'ks-card'},el('h2',{},'👋 أهلاً بك'),el('p',{},(CLOUD?'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك أونلاين. ':'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك على هذا الجهاز. ')+'استخدم الاسم والرقم نفسيهما في كل مرة.'),name,pin,start,note,extra,CLOUD?el('p',{id:'ks-owner',style:'font-size:.85rem;color:#5b6a80'},'صاحب الموقع يستطيع رؤية الاسم والرقم السري. استخدم رقماً خاصاً بهذا الموقع فقط.'):null));
   Array.prototype.forEach.call(document.body.children,function(c){c.setAttribute('inert','');});
   document.body.appendChild(g);setTimeout(function(){name.focus();},50);
 }
