@@ -4,7 +4,7 @@
 'use strict';
 var PREFIX='kskids';
 /* Put the study site's own Firebase Project ID here. Empty = save on this device only. */
-var PROJECT='';
+var PROJECT='khalid-sara-study';
 var BASE=PROJECT?'https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/':'';
 var CLOUD=BASE?BASE+'ks_progress/':'';
 var LIMIT=900000; /* bytes: Arabic letters take 2 bytes each */
@@ -151,7 +151,7 @@ function gate(){
   name.onkeydown=function(e){if(e.key==='Enter')pin.focus();};pin.onkeydown=function(e){if(e.key==='Enter')go();};start.onclick=go;
   var g=el('div',{'class':'ks-gate'},el('div',{'class':'ks-card'},el('h2',{},'👋 أهلاً بك'),el('p',{},(CLOUD?'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك أونلاين. ':'اكتب اسمك ورقماً سرياً ليُحفظ تقدّمك على هذا الجهاز. ')+'استخدم الاسم والرقم نفسيهما في كل مرة.'),name,pin,start,note,extra,CLOUD?el('p',{id:'ks-owner',style:'font-size:.85rem;color:#5b6a80'},'صاحب الموقع يستطيع رؤية الاسم والرقم السري. استخدم رقماً خاصاً بهذا الموقع فقط.'):null));
   Array.prototype.forEach.call(document.body.children,function(c){c.setAttribute('inert','');});
-  document.body.appendChild(g);setTimeout(function(){name.focus();},50);
+  document.body.appendChild(g);setTimeout(function(){if(!g.contains(document.activeElement))name.focus();},50);
 }
 function logout(){
   sync().then(function(ok){
