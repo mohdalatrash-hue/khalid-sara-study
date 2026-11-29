@@ -7,12 +7,15 @@ var PREFIX='kskids';
 var PROJECT='khalid-sara-study';
 var BASE=PROJECT?'https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/':'';
 var CLOUD=BASE?BASE+'ks_progress/':'';
+/* Copy for the parent dashboard. It is filed under a random ID, so listing it never exposes a child's
+   record ID (which is made from the name and PIN). Only the parent account may list it. */
+var VIEW=BASE?BASE+'ks_view/':'';
 var LIMIT=900000; /* bytes: Arabic letters take 2 bytes each */
 var PAGE=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
 
 var mem={};
 var S={
-  get:function(k){try{var v=localStorage.getItem(k);if(v!=null)return JSON.parse(v);}catch(e){}return k in mem?JSON.parse(mem[k]):null;},
+  get:function(k){if(k in mem)return JSON.parse(mem[k]);try{var v=localStorage.getItem(k);if(v!=null)return JSON.parse(v);}catch(e){}return null;},
   set:function(k,v){var s=JSON.stringify(v);try{localStorage.setItem(k,s);delete mem[k];}catch(e){mem[k]=s;}},
   del:function(k){delete mem[k];try{localStorage.removeItem(k);}catch(e){}}
 };
@@ -46,7 +49,15 @@ function cleanAttempt(a){
   o.timeSec=o.sec;
   if(a.wrong)o.wrong=a.wrong.map(function(w){return {u:txt(w.u),q:txt(w.q),mine:txt(w.mine),right:txt(w.right),exp:txt(w.exp)};});
   if(a.trimmed)o.trimmed=1;
+  if(a.partial){o.partial=1;o.answered=num(a.answered);}
+  if(a.arch)o.arch=String(a.arch).replace(/[^A-Za-z0-9_-]/g,'');
   return o;
+}
+/* Two copies of one try: finished beats unfinished, then the one further along, then the one with details. */
+function better(o,old){
+  if(!old.partial!==!o.partial)return !o.partial;
+  if(o.partial&&o.answered!==old.answered)return o.answered>old.answered;
+  return !old.wrong&&!!o.wrong;
 }
 function merge(loc,cl){
   var m=blank(loc.name||cl.name);
@@ -55,9 +66,9 @@ function merge(loc,cl){
   keys.forEach(function(k){
     var by={},title='';
     [cl,loc].forEach(function(p){var s=(p.subjects||{})[k];if(!s)return;title=txt(s.title)||title;
-      s.attempts.forEach(function(a){var o=cleanAttempt(a),old=by[o.aid];if(!old||(!old.wrong&&o.wrong))by[o.aid]=o;});});
+      s.attempts.forEach(function(a){var o=cleanAttempt(a),old=by[o.aid],arch=o.arch||(old&&old.arch);if(!old||better(o,old))by[o.aid]=o;if(arch&&!by[o.aid].partial)by[o.aid].arch=arch;});});
     var list=Object.keys(by).map(function(i){return by[i];}).sort(function(a,b){return a.ts-b.ts;});
-    list.forEach(function(a,n){a.no=n+1;});
+    var no=0;list.forEach(function(a){if(!a.partial)a.no=++no;});
     m.subjects[k]={title:title,attempts:list};
   });
   var a=(cl.extra||{}).multiply,b=(loc.extra||{}).multiply;
@@ -65,33 +76,59 @@ function merge(loc,cl){
     Object.keys(x.progress||{}).forEach(function(t){var o=r.progress[t]||{best:0,attempts:0,stars:0},n=x.progress[t];
       r.progress[t]={best:Math.max(o.best,num(n.best)),attempts:Math.max(o.attempts,num(n.attempts)),stars:Math.max(o.stars,num(n.stars))};});});
     m.extra.multiply=r;}
+  var view=cl.view||loc.view;if(view)m.view=String(view).replace(/[^a-f0-9]/g,'');
   m.imported=Array.from(new Set([].concat(cl.imported||[],loc.imported||[])));
   return m;
 }
-/* Too big for one record: drop the oldest wrong-answer details first, keep every score. */
-function payload(p){
-  var snap=JSON.parse(JSON.stringify(p)),enc=new TextEncoder(),d=JSON.stringify(snap),size=enc.encode(d).length;
-  if(size>LIMIT){
-    var all=[];Object.keys(snap.subjects).forEach(function(k){snap.subjects[k].attempts.forEach(function(a){if(a.wrong&&a.wrong.length)all.push(a);});});
-    all.sort(function(a,b){return a.ts-b.ts;});
-    for(var i=0;i<all.length&&size>LIMIT;i++){var before=enc.encode(JSON.stringify(all[i])).length;delete all[i].wrong;all[i].trimmed=1;size-=before-enc.encode(JSON.stringify(all[i])).length;}
-    d=JSON.stringify(snap);
-  }
-  return d;
+/* Main record too big: the oldest wrong-answer details move to their own records. Nothing is deleted. */
+function bytes(x){return new TextEncoder().encode(x).length;}
+function slim(p){
+  var snap=JSON.parse(JSON.stringify(p));
+  Object.keys(snap.subjects).forEach(function(k){snap.subjects[k].attempts.forEach(function(a){if(a.arch)delete a.wrong;});});
+  return snap;
 }
+function overflow(p){
+  var snap=slim(p),size=bytes(JSON.stringify(snap)),all=[],out=[];
+  if(size<=LIMIT)return out;
+  Object.keys(snap.subjects).forEach(function(k){snap.subjects[k].attempts.forEach(function(a){if(!a.partial&&a.wrong&&a.wrong.length)all.push(a);});});
+  all.sort(function(a,b){return a.ts-b.ts;});
+  for(var i=0;i<all.length&&size>LIMIT;i++){size-=bytes(JSON.stringify(all[i].wrong))-80;out.push(all[i]);}
+  return out;
+}
+function newViewId(){return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(20)),function(x){return x.toString(16).padStart(2,'0');}).join('');}
+function archId(view,aid){return view+'-a-'+String(aid).replace(/[^A-Za-z0-9_-]/g,function(c){return '_'+c.charCodeAt(0).toString(36);});}
 
 /* ---------- cloud ---------- */
-function pull(id){
-  if(!CLOUD)return Promise.reject(new Error('off'));
-  return fetch(CLOUD+id,{cache:'no-store'}).then(function(r){
+function read(url){
+  return fetch(url,{cache:'no-store'}).then(function(r){
     if(r.status===404)return null;
     if(!r.ok)throw new Error('pull '+r.status);
     return r.json().then(function(j){var s=j.fields&&j.fields.d&&j.fields.d.stringValue;return s?JSON.parse(s):null;});
   });
 }
-function push(id,p){
-  return fetch(CLOUD+id,{method:'PATCH',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({fields:{d:{stringValue:payload(p)},t:{integerValue:String(Date.now())}}})}).then(function(r){if(!r.ok)throw new Error('push '+r.status);});
+function pull(id){if(!CLOUD)return Promise.reject(new Error('off'));return read(CLOUD+id);}
+function write(url,d){
+  return fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{d:{stringValue:d},t:{integerValue:String(Date.now())}}})}).then(function(r){if(!r.ok)throw new Error('push '+r.status);});
+}
+/* A try's details leave the main record only after their own record has been saved. */
+function push(id,name){
+  var moved={},job=Promise.resolve(),first=profile(id,name);
+  if(!first.view){first.view=newViewId();S.set(pKey(id),first);}
+  overflow(first).forEach(function(a){
+    var doc=archId(first.view,a.aid);
+    job=job.then(function(){return write(VIEW+doc,JSON.stringify({wrong:a.wrong}));}).then(function(){moved[a.aid]=doc;});
+  });
+  return job.then(function(){
+    var p=profile(id,name);
+    Object.keys(p.subjects).forEach(function(k){p.subjects[k].attempts.forEach(function(a){if(moved[a.aid])a.arch=moved[a.aid];});});
+    S.set(pKey(id),p);
+    var snap=slim(p),seen={name:snap.name,subjects:snap.subjects};
+    return write(CLOUD+id,JSON.stringify(snap)).then(function(){
+      /* the child's own save already succeeded; a failed dashboard copy is retried at the next save */
+      return write(VIEW+snap.view,JSON.stringify(seen)).catch(function(){});
+    });
+  });
 }
 var chain=Promise.resolve(),timer=null,state='';
 /* Every upload is pull → merge → push, so a failed or empty read can never overwrite the online copy. */
@@ -101,12 +138,12 @@ function sync(){
   var job=chain.then(function(){
     return pull(u.id).then(function(cl){
       if(cl){S.set(pKey(u.id),merge(profile(u.id,u.name),cl));}
-      return push(u.id,profile(u.id,u.name));
+      return push(u.id,u.name);
     }).then(function(){setState('ok');return true;},function(){setState('err');return false;});
   });
   chain=job;return job;
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(sync,1500);}
+function schedule(){clearTimeout(timer);timer=setTimeout(function(){timer=null;sync();},1500);}
 function setState(s){state=s;var el=document.getElementById('ks-sync');if(el)el.textContent=s==='local'?'💾 محفوظ على هذا الجهاز':s==='ok'?'☁ محفوظ أونلاين':s==='err'?'⚠ الحفظ أونلاين غير متاح الآن، تقدّمك محفوظ على هذا الجهاز':'';}
 
 /* ---------- UI ---------- */
@@ -133,6 +170,8 @@ function gate(){
   function go(){
     var n=name.value.trim(),p=digits(pin.value);extra.textContent='';
     if(n.length<2){note.textContent='فضلاً اكتب اسمك';return;}
+    /* "mama" in any letter case is the parent: never a student account. */
+    if(slug(n)==='mama'){try{sessionStorage.setItem('ks:parent-try',p);}catch(e){}location.href='parent.html';return;}
     if(!/^\d{4,8}$/.test(p)){note.textContent='اختر رقماً سرياً من 4 إلى 8 أرقام';return;}
     note.textContent='جارٍ تحميل تقدّمك...';start.disabled=true;
     makeId(n,p).then(function(id){
@@ -205,10 +244,25 @@ function myAnswer(type){
 }
 function addAttempt(rec){
   var u=user(),p=profile(u.id,u.name),s=p.subjects[PAGE]||(p.subjects[PAGE]={title:document.title,attempts:[]});
-  s.title=document.title;s.attempts.push(cleanAttempt(rec));S.set(pKey(u.id),merge(p,blank(u.name)));schedule();
+  s.title=document.title;var o=cleanAttempt(rec);
+  s.attempts=s.attempts.filter(function(a){return a.aid!==o.aid;});s.attempts.push(o);
+  S.set(pKey(u.id),merge(p,blank(u.name)));schedule();
 }
+var cur=null; /* the try in progress */
+function newAttempt(){return {aid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),ts:Date.now(),date:new Date().toLocaleString('ar')};}
+function reset(){cur=null;pending=[];lastPick='';}
+function g(name){try{return (0,eval)(name);}catch(e){}}
+/* Called after every answer, so a try that is left early is still on record. */
+function draft(form,label,correct,answered,total){
+  if(!total||!answered)return;
+  if(!cur){cur=newAttempt();cur.t0=Date.now();}
+  if(!label)try{if(typeof _formLabelAR==='function')label=_formLabelAR(form);}catch(e){}
+  addAttempt({aid:cur.aid,ts:cur.ts,date:cur.date,form:form,label:label,total:total,correct:correct,answered:answered,partial:1,
+    wrongPct:Math.round((answered-correct)/answered*100),sec:Math.round((Date.now()-cur.t0)/1000),wrong:pending.slice()});
+}
+function quizDraft(){var q=g('QUESTIONS');if(q&&g('answered'))draft(g('currentForm')||'r','',g('score'),g('i')+1,q.length);}
 function stamp(a){
-  a.aid=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);a.ts=a.ts||Date.now();a.date=a.date||new Date().toLocaleString('ar');a.wrong=pending.slice();pending=[];
+  var c=cur||newAttempt();a.aid=c.aid;a.ts=c.ts;a.date=a.date||c.date;a.wrong=pending.slice();pending=[];cur=null;
   try{if(typeof _formLabelAR==='function')a.label=_formLabelAR(a.form);}catch(e){}
   if(a.wrongPct==null&&a.total)a.wrongPct=Math.round((a.total-a.correct)/a.total*100);
   return a;
@@ -217,26 +271,30 @@ function wrap(name,before,after){var f=window[name];if(typeof f!=='function')ret
 function fillName(u){var e=document.getElementById('studentName');if(e){e.value=u.name;e.style.display='none';}}
 function refreshQuiz(u){
   try{if(typeof renderForms==='function')renderForms();if(typeof renderFormStatus==='function')renderFormStatus();}catch(e){}
-  var h=document.getElementById('hasHistory');if(h){var s=profile(u.id,u.name).subjects[PAGE];h.classList.toggle('hide',!(s&&s.attempts.length));}
+  var h=document.getElementById('hasHistory');if(h){var s=profile(u.id,u.name).subjects[PAGE];h.classList.toggle('hide',!(s&&s.attempts.some(function(a){return !a.partial;})));}
   fillName(u);
 }
 function hookQuiz(u){
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#opts button');if(b)lastPick=b.textContent.trim();},true);
-  window.loadProgress=function(){var s=profile(u.id,u.name).subjects[PAGE];return {name:u.name,attempts:s?JSON.parse(JSON.stringify(s.attempts)):[]};};
+  window.loadProgress=function(){var s=profile(u.id,u.name).subjects[PAGE];return {name:u.name,attempts:s?JSON.parse(JSON.stringify(s.attempts.filter(function(a){return !a.partial;}))):[]};};
   window.saveProgress=function(pr){
     var s=profile(u.id,u.name).subjects[PAGE],known={};((s&&s.attempts)||[]).forEach(function(a){known[a.aid]=1;});
     var list=pr.attempts||[];list.forEach(function(a){if(!a.aid)addAttempt(stamp(a));});
   };
   window.clearHistory=function(){alert('تقدّمك محفوظ في حسابك، ولا يُمسح من هذه الصفحة.');};
-  wrap('startQuiz',function(){pending=[];lastPick='';fillName(u);});
+  wrap('startQuiz',function(){reset();fillName(u);});
+  /* "restart" on the two older pages does not go through startQuiz */
+  wrap('confirmReset',null,function(){if(g('i')===0&&!g('answered'))reset();});
   /* main quiz pages */
   wrap('grade',function(ok,right,Q){if(ok===true||ok==='warn')return;pending.push({u:Q.u,q:plain(Q.q),mine:myAnswer(Q.type),right:plain(right),exp:plain(Q.wrong)});});
   wrap('gradeEssay',function(ok){if(ok||typeof answered==='undefined'||answered)return;var Q=QUESTIONS[i];pending.push({u:Q.u,q:plain(Q.q),mine:myAnswer('essay'),right:plain(Q.right),exp:''});});
+  var older=typeof window.grade!=='function';
+  if(!older){wrap('grade',null,quizDraft);wrap('gradeEssay',null,quizDraft);}
   /* two older "hard" pages */
-  if(typeof window.grade!=='function')wrap('trackStats',null,function(Q){
-    if(wrongItems[wrongItems.length-1]!==Q)return;
+  if(older)wrap('trackStats',null,function(Q){
+    if(wrongItems[wrongItems.length-1]!==Q){quizDraft();return;}
     var right=Q.type==='mcq'?Q.opts[Q.a]:Q.type==='tf'?(Q.a?'صح':'خطأ'):Q.type==='match'?Q.pairs.map(function(x){return x[0]+' ⟵ '+x[1];}).join(' ، '):(Q.accept||[])[0];
-    pending.push({u:Q.u,q:plain(Q.q),mine:myAnswer(Q.type),right:plain(right),exp:plain(Q.wrong)});});
+    pending.push({u:Q.u,q:plain(Q.q),mine:myAnswer(Q.type),right:plain(right),exp:plain(Q.wrong)});quizDraft();});
   refreshQuiz(u);
 }
 function hookMultiply(u){
@@ -246,8 +304,10 @@ function hookMultiply(u){
   function S0(){return (0,eval)('S');}
   wrap('pick',function(chosen,right){if(chosen===right)return;var q=document.querySelector('#quizScreen .qtext, #quizScreen .question, #qText, #qtext');var cur=S0().qs[S0().qi];
     pending.push({u:'جداول الضرب',q:cur&&cur.a!=null&&cur.b!=null?cur.a+' × '+cur.b:(q?q.textContent.trim():''),mine:String(chosen),right:String(right),exp:''});});
-  wrap('startPractice',function(){pending=[];});wrap('retryTable',function(){pending=[];});
-  wrap('finishRound',null,function(){var s=S0();addAttempt(stamp({form:String(s.table),label:s.table==='mix'?'تحدٍّ مختلط':'جدول '+s.table,correct:s.score,total:s.qs.length}));});
+  wrap('startPractice',reset);wrap('retryTable',reset);
+  function tableName(t){return t==='mix'?'تحدٍّ مختلط':'جدول '+t;}
+  wrap('pick',null,function(){var s=S0();draft(String(s.table),tableName(s.table),s.score,s.qi+1,s.qs.length);});
+  wrap('finishRound',null,function(){var s=S0();addAttempt(stamp({form:String(s.table),label:tableName(s.table),correct:s.score,total:s.qs.length}));});
   window.load();try{if(typeof renderHome==='function')renderHome();}catch(e){}
 }
 function hookRevision(){
@@ -256,11 +316,26 @@ function hookRevision(){
     var w=card.querySelector('.opt.wrong'),bk=card.querySelector('#bk'),sl=card.querySelector('#slot'),sp=card.querySelector('input.spell');
     var cur=(0,eval)('Q[i]');
     pending.push({u:cur.sec,q:(cur.q||'')+(cur.type==='fill'&&q?q.textContent:''),mine:w?w.textContent:sp?sp.value:bk?bk.textContent:sl?Array.prototype.map.call(sl.children,function(c){return c.textContent;}).join(' '):'',right:msg,exp:''});});
-  wrap('restart',function(){pending=[];started=Date.now();});
+  wrap('restart',function(){reset();started=Date.now();});
+  wrap('feedback',null,function(){draft('r','مراجعة نهائية',g('score'),g('i')+1,g('Q.length'));});
   wrap('end',null,function(){addAttempt(stamp({form:'r',label:'مراجعة نهائية',correct:(0,eval)('score'),total:(0,eval)('Q.length'),sec:Math.round((Date.now()-started)/1000)}));});
 }
 
 /* ---------- "my record" page ---------- */
+function wrongList(list){
+  var ol=el('ol',{});
+  list.forEach(function(w){w=cleanAttempt({wrong:[w]}).wrong[0];ol.appendChild(el('li',{},el('div',{dir:'auto'},w.q),el('div',{'class':'m'},'إجابتي: ',el('bdi',{},w.mine||'—')),el('div',{'class':'r'},'الإجابة الصحيحة: ',el('bdi',{},w.right)),w.exp?el('div',{'class':'x'},'💡 ',el('bdi',{},w.exp)):null));});
+  return ol;
+}
+/* Older details live in their own record online; fetch them the first time the try is opened. */
+function loadArchived(d,note,doc){
+  var busy=false;
+  d.addEventListener('toggle',function(){
+    if(!d.open||busy||!note.parentNode)return;busy=true;note.textContent='جارٍ تحميل الأخطاء…';
+    read(VIEW+doc).then(function(x){if(!x)throw new Error('missing');d.replaceChild(wrongList(x.wrong||[]),note);})
+      .catch(function(){busy=false;note.textContent='تعذّر تحميل الأخطاء الآن. أغلق ثم افتح للمحاولة مرة أخرى.';});
+  });
+}
 function records(u){
   var root=document.getElementById('ks-records');if(!root)return;root.textContent='';root.className='ks-rec';
   var p=profile(u.id,u.name),keys=Object.keys(p.subjects).filter(function(k){return p.subjects[k].attempts.length;});
@@ -270,9 +345,11 @@ function records(u){
     var s=p.subjects[k],sec=el('section',{},el('h3',{},s.title||k),el('a',{href:k+'.html'},'فتح الاختبار'));
     s.attempts.slice().reverse().forEach(function(a){
       var pct=a.total?Math.round(a.correct/a.total*100):0;
-      var d=el('details',{},el('summary',{},(a.label||('نموذج '+a.form))+' — '+a.correct+'/'+a.total+' ('+pct+'%) — '+a.date));
-      if(a.wrong&&a.wrong.length){var ol=el('ol',{});a.wrong.forEach(function(w){ol.appendChild(el('li',{},el('div',{dir:'auto'},w.q),el('div',{'class':'m'},'إجابتي: ',el('bdi',{},w.mine||'—')),el('div',{'class':'r'},'الإجابة الصحيحة: ',el('bdi',{},w.right)),w.exp?el('div',{'class':'x'},'💡 ',el('bdi',{},w.exp)):null));});d.appendChild(ol);}
-      else d.appendChild(el('p',{},a.total===a.correct?'لا أخطاء 🌟':a.trimmed?'حُذفت تفاصيل هذه المحاولة القديمة لتوفير المساحة، والدرجة محفوظة.':'تفاصيل الأخطاء غير متوفرة لهذه المحاولة القديمة.'));
+      var result=a.partial?'⏸ غير مكتملة: أجاب عن '+a.answered+' من '+a.total+'، الصحيح '+a.correct:a.correct+'/'+a.total+' ('+pct+'%)';
+      var d=el('details',{},el('summary',{},(a.label||('نموذج '+a.form))+' — '+result+' — '+a.date));
+      if(a.wrong&&a.wrong.length)d.appendChild(wrongList(a.wrong));
+      else if(a.arch){var note=el('p',{},'افتح لعرض الأخطاء…');d.appendChild(note);loadArchived(d,note,a.arch);}
+      else d.appendChild(el('p',{},(a.partial?a.answered===a.correct:a.total===a.correct)?(a.partial?'لا أخطاء في ما أُجيب 🌟':'لا أخطاء 🌟'):'تفاصيل الأخطاء غير متوفرة لهذه المحاولة القديمة.'));
       sec.appendChild(d);
     });
     root.appendChild(sec);
@@ -295,4 +372,5 @@ sync().then(function(){
   records(u);
 });
 window.addEventListener('online',sync);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&timer){clearTimeout(timer);timer=null;sync();}});
 })();
