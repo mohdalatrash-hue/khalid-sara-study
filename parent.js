@@ -6,8 +6,7 @@ var PROJECT='khalid-sara-study';
 /* Web API key from Firebase project settings. It identifies the project; it is not a secret. */
 var APIKEY='AIzaSyBz1DDwDcXReY7q2PoP8pfW9IzH_6uZPPI';
 var EMAIL='mama@khalid-sara-study.example';
-/* Firebase needs 6+ characters, so this fixed text is added to what is typed. It is public and adds no strength. */
-var PAD='ks-parent-';
+/* Firebase needs 6+ characters, so the typed digits are sent twice. This adds no strength. */
 var BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/';
 var root=document.getElementById('app'),kids=[],token='',filter={kid:'',course:'',when:'all'};
 
@@ -22,7 +21,7 @@ function session(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v
 function signIn(pass){
   if(!APIKEY)return Promise.reject(new Error('setup'));
   return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({email:EMAIL,password:PAD+digits(pass),returnSecureToken:true})}).then(function(r){
+    body:JSON.stringify({email:EMAIL,password:digits(pass)+digits(pass),returnSecureToken:true})}).then(function(r){
     return r.json().then(function(j){
       if(r.ok&&j.idToken)return j.idToken;
       var m=(j.error&&j.error.message)||'';throw new Error(/TOO_MANY/.test(m)?'wait':/INVALID|NOT_FOUND|DISABLED/.test(m)?'wrong':'net');});
