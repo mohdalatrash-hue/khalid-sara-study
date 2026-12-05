@@ -338,28 +338,72 @@ function loadArchived(d,note,doc){
       .catch(function(){busy=false;note.textContent='تعذّر تحميل الأخطاء الآن. أغلق ثم افتح للمحاولة مرة أخرى.';});
   });
 }
-function records(u){
-  var root=document.getElementById('ks-records');if(!root)return;root.textContent='';root.className='ks-rec';
-  var p=profile(u.id,u.name),keys=Object.keys(p.subjects).filter(function(k){return p.subjects[k].attempts.length;});
+var tab='';
+function mark(a){var pct=a.total?Math.round(a.correct/a.total*100):0;return a.partial?'⏸':pct>=80?'🟢':pct>=60?'🟡':'🔴';}
+/* Where the mistakes are: one card per unit, the weakest first. */
+function patterns(p){
+  var by={},again=0;
+  Object.keys(p.subjects).forEach(function(k){var s=p.subjects[k];(s.attempts||[]).forEach(function(a){(a.wrong||[]).forEach(function(w){
+    if(!w||!w.q)return;w=cleanAttempt({wrong:[w]}).wrong[0];
+    var course=String(s.title||k).split(' — ')[0],key=course+'|'+(w.u||''),x=by[key]||(by[key]={course:course,unit:w.u||'أسئلة متنوّعة',n:0,qs:{}});
+    x.n++;var qk=k+'|'+w.q,q=x.qs[qk]||(x.qs[qk]={w:w,c:0,ts:0});q.c++;if(a.ts>=q.ts){q.ts=a.ts;q.w=w;}});});});
+  var units=Object.keys(by).map(function(i){var x=by[i];x.list=Object.keys(x.qs).map(function(q){return x.qs[q];}).sort(function(m,n){return n.c-m.c||n.ts-m.ts;});
+    x.list.forEach(function(q){if(q.c>1)again++;});return x;}).sort(function(m,n){return n.n-m.n;});
+  var box=el('div',{});
+  if(!units.length){box.appendChild(el('section',{},'لا توجد أخطاء مسجّلة بعد 🌟 أكمل بعض النماذج وسترى هنا أين تحتاج أن تراجع.'));return box;}
+  box.appendChild(el('section',{'class':'ks-hint'},'هذه الوحدات التي فيها أكثر أخطائك. ابدأ بالمراجعة من الأعلى. اضغط على أي وحدة لترى الأسئلة التي أخطأت فيها.'+(again?' 🔁 عندك '+again+' سؤالاً أخطأت فيه أكثر من مرة.':'')));
+  var max=units[0].n;
+  units.forEach(function(x,i){
+    var col=i<3?'#d64535':i<6?'#e0a100':'#a8b2c0',d=el('details',{'class':'ks-unit'},el('summary',{},
+      el('span',{'class':'ks-ut'},el('b',{dir:'auto'},x.unit),el('small',{dir:'auto'},x.course),el('span',{'class':'ks-cnt'},x.n+' خطأ')),
+      el('span',{'class':'ks-bar2'},el('i',{style:'width:'+Math.max(6,x.n/max*100)+'%;background:'+col})),
+      i<3?el('span',{'class':'ks-focus'},'⭐ ركّز عليها'):null));
+    var ol=el('ol',{});
+    x.list.forEach(function(q){var w=q.w;ol.appendChild(el('li',{},q.c>1?el('span',{'class':'ks-again'},'🔁 أخطأت فيه '+q.c+' مرات'):null,el('div',{dir:'auto'},w.q),el('div',{'class':'m'},'إجابتي: ',el('bdi',{},w.mine||'—')),el('div',{'class':'r'},'الإجابة الصحيحة: ',el('bdi',{},w.right)),w.exp?el('div',{'class':'x'},'💡 ',el('bdi',{},w.exp)):null));});
+    d.appendChild(ol);box.appendChild(d);
+  });
+  var old=false;Object.keys(p.subjects).forEach(function(k){p.subjects[k].attempts.forEach(function(a){if(a.arch)old=true;});});
+  if(old)box.appendChild(el('section',{'class':'ks-hint'},'بعض الأخطاء القديمة جداً لا تظهر هنا، لكنها تظهر عند فتح النموذج في تبويب «نماذجي».'));
+  return box;
+}
+/* Every set finished or started, with the questions that were missed. */
+function setsView(p){
+  var box=el('div',{}),keys=Object.keys(p.subjects).filter(function(k){return p.subjects[k].attempts.length;});
   keys.sort(function(a,b){function last(k){var l=p.subjects[k].attempts;return l[l.length-1].ts;}return last(b)-last(a);});
-  if(!keys.length)root.appendChild(el('section',{},'لا توجد محاولات محفوظة بعد.'));
+  if(!keys.length)box.appendChild(el('section',{},'لا توجد محاولات محفوظة بعد.'));
   keys.forEach(function(k){
     var s=p.subjects[k],sec=el('section',{},el('h3',{},s.title||k),el('a',{href:k+'.html'},'فتح الاختبار'));
     s.attempts.slice().reverse().forEach(function(a){
       var pct=a.total?Math.round(a.correct/a.total*100):0;
       var result=a.partial?'⏸ غير مكتملة: أجاب عن '+a.answered+' من '+a.total+'، الصحيح '+a.correct:a.correct+'/'+a.total+' ('+pct+'%)';
-      var d=el('details',{},el('summary',{},(a.label||('نموذج '+a.form))+' — '+result+' — '+a.date));
+      var d=el('details',{},el('summary',{},mark(a)+' '+(a.label||('نموذج '+a.form))+' — '+result+' — '+a.date));
       if(a.wrong&&a.wrong.length)d.appendChild(wrongList(a.wrong));
       else if(a.arch){var note=el('p',{},'افتح لعرض الأخطاء…');d.appendChild(note);loadArchived(d,note,a.arch);}
       else d.appendChild(el('p',{},(a.partial?a.answered===a.correct:a.total===a.correct)?(a.partial?'لا أخطاء في ما أُجيب 🌟':'لا أخطاء 🌟'):'تفاصيل الأخطاء غير متوفرة لهذه المحاولة القديمة.'));
       sec.appendChild(d);
     });
-    root.appendChild(sec);
+    box.appendChild(sec);
   });
+  return box;
+}
+function records(u){
+  var root=document.getElementById('ks-records');if(!root)return;root.textContent='';root.className='ks-rec';
+  var p=profile(u.id,u.name);
+  if(!tab)tab='where';
+  function show(t){tab=t;records(u);}
+  root.appendChild(el('div',{'class':'ks-tabs'},
+    el('button',{type:'button',id:'ks-tab-where','class':'ks-tab'+(tab==='where'?' on':''),onclick:function(){show('where');}},'📍 أين أخطئ؟'),
+    el('button',{type:'button',id:'ks-tab-sets','class':'ks-tab'+(tab==='sets'?' on':''),onclick:function(){show('sets');}},'📒 نماذجي')));
+  root.appendChild(tab==='where'?patterns(p):setsView(p));
 }
 
 /* ---------- start ---------- */
-document.head.appendChild(el('style',{},CSS));
+var CSS2='.ks-tabs{display:flex;gap:8px;margin:0 0 12px}.ks-tab{flex:1;font:inherit;font-weight:700;font-size:1.05rem;border:0;border-radius:14px;padding:12px;background:#dfe7f0;color:#233042;cursor:pointer}.ks-tab.on{background:#284b6d;color:#fff}'+
+'.ks-hint{font-size:.95rem;color:#3a4a5e}.ks-unit{background:#fff;border-radius:18px;margin:10px 0;box-shadow:0 2px 10px rgba(40,75,109,.1);border-top:0!important;padding:0!important}.ks-unit summary{list-style:none;display:block;padding:14px 16px;cursor:pointer}.ks-unit summary::-webkit-details-marker{display:none}'+
+'.ks-ut{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ks-ut b{flex:1 1 55%;font-size:1.08rem}.ks-ut small{flex:1 1 100%;order:3;color:#6b7a90;line-height:1.3}.ks-cnt{font-weight:700;color:#97261a;white-space:nowrap}'+
+'.ks-bar2{display:block;height:12px;background:#e8edf3;border-radius:99px;overflow:hidden;margin-top:6px}.ks-bar2 i{display:block;height:100%;border-radius:99px}.ks-focus{display:inline-block;margin-top:6px;background:#fff1c7;color:#6b4e00;border-radius:99px;padding:0 12px;font-size:.88rem;font-weight:700}'+
+'.ks-unit ol{margin:0;padding:0 36px 12px 16px}.ks-unit li{margin:14px 0}.ks-again{display:inline-block;background:#fde0dc;color:#97261a;border-radius:8px;padding:0 10px;font-size:.88rem;margin-bottom:3px}';
+document.head.appendChild(el('style',{},CSS+CSS2));
 var u=user();
 if(!u){gate();return;}
 bar(u);
