@@ -412,11 +412,24 @@ if(kind==='quiz')hookQuiz(u);else if(kind==='multiply')hookMultiply(u);else if(k
 records(u);
 if(PAGE==='index'||PAGE==='records'||PAGE==='khalid-sara-study')offerImport(u);
 var msg=S.get('ks:msg');if(msg)firstSync(msg);
-sync().then(function(){
+function refreshView(){
   if(kind==='quiz'){var intro=document.getElementById('intro');if(intro&&!intro.classList.contains('hide'))refreshQuiz(u);}
   if(kind==='multiply'){var q=document.getElementById('homeScreen');if(q&&q.classList.contains('active')){window.load();try{renderHome();}catch(e){}}}
   records(u);
-});
+}
+sync().then(refreshView);
+/* Work done on another device: look for it whenever this page comes back to the front, and every minute while it is open.
+   Nothing is redrawn unless something new arrived, and never in the middle of a try. */
+function mark2(){var p=profile(u.id,u.name),n=0,t=0;Object.keys(p.subjects||{}).forEach(function(k){p.subjects[k].attempts.forEach(function(a){n++;t+=(a.ts%100000)+num(a.answered)+num(a.correct)+(a.partial?1:0)+(a.wrong?a.wrong.length:0);});});return n+':'+t;}
+var lastLook=Date.now(); /* the load itself already looked */
+function freshen(){
+  if(document.visibilityState!=='visible'||cur||Date.now()-lastLook<5000)return;
+  lastLook=Date.now();var before=mark2();
+  sync().then(function(ok){if(ok&&!cur&&mark2()!==before)refreshView();});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')freshen();});
+window.addEventListener('focus',freshen);window.addEventListener('pageshow',function(e){if(e.persisted)freshen();});
+setInterval(freshen,60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&timer){clearTimeout(timer);timer=null;sync();}});
 window.addEventListener('online',function(){if(user()){fails=0;sync();}});
 })();
