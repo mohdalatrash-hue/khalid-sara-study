@@ -8,7 +8,7 @@ var APIKEY='AIzaSyBz1DDwDcXReY7q2PoP8pfW9IzH_6uZPPI';
 var EMAIL='mama@khalid-sara-study.example';
 /* Firebase needs 6+ characters, so the typed digits are sent twice. This adds no strength. */
 var BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/';
-var root=document.getElementById('app'),kids=[],token='',filter={kid:'',course:'',set:'',when:'all'};
+var root=document.getElementById('app'),kids=[],token='',loadedAt=0,waiting=null,filter={kid:'',course:'',set:'',when:'all'};
 
 function el(tag,attrs){var e=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k.slice(0,2)==='on')e[k]=attrs[k];else e.setAttribute(k,attrs[k]);});
   for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(c.nodeType?c:document.createTextNode(String(c)));}return e;}
@@ -75,12 +75,32 @@ function build(docs){
 }
 function load(){
   root.textContent='';root.appendChild(el('p',{'class':'wait'},'جارٍ تحميل التقدّم…'));
-  return list('',[]).then(function(docs){kids=build(docs);render();}).catch(function(e){
+  return list('',[]).then(function(docs){kids=build(docs);loadedAt=Date.now();waiting=null;render();}).catch(function(e){
     if(e.message==='expired'){session('ks:parent',null);showLogin('انتهت الجلسة. ادخل مرة أخرى.');return;}
     if(e.message==='denied'){session('ks:parent',null);}
     showLogin(WHY[e.message]||WHY.net);
   });
 }
+
+/* ---------- the page checks for new results by itself ---------- */
+function stamp(ks){return ks.map(function(k){return k.key+':'+k.list.length+':'+k.list.reduce(function(s,t){return s+t.ts%100000+t.answered+t.correct;},0);}).join('|');}
+function clock(t){return new Date(t).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});}
+function poll(){
+  if(!token||document.hidden||!kids.length&&!loadedAt)return;
+  list('',[]).then(function(docs){
+    var nk=build(docs);loadedAt=Date.now();
+    if(stamp(nk)===stamp(kids)){var u=document.getElementById('p-upd');if(u)u.textContent='آخر تحديث: '+clock(loadedAt);return;}
+    if(document.querySelector('.try[open],.wk[open]')){waiting=nk;newBanner();return;} /* do not close what is being read */
+    kids=nk;waiting=null;render();
+  }).catch(function(){});
+}
+function newBanner(){
+  if(document.getElementById('p-new')||!waiting)return;
+  var b=el('button',{'class':'btn newres',type:'button',id:'p-new',onclick:function(){kids=waiting;waiting=null;render();}},'🔔 توجد نتائج جديدة — اضغط للعرض');
+  root.insertBefore(b,root.firstChild);
+}
+setInterval(poll,30000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')poll();});
 
 /* ---------- which tries the parent has already opened (kept on this device only) ---------- */
 var seen={};
@@ -246,7 +266,7 @@ function render(){
   if(!kids.some(function(k){return k.key===filter.kid;}))filter.kid=kids.length?kids[0].key:'';
   var k=kids.filter(function(x){return x.key===filter.kid;})[0];
   root.textContent='';
-  root.appendChild(el('header',{},el('h1',{},'📊 متابعة المذاكرة'),el('div',{},el('button',{'class':'btn soft',type:'button',id:'p-refresh',onclick:function(){load();}},'🔄 تحديث'),el('button',{'class':'btn',type:'button',id:'p-out',onclick:logout},'خروج'))));
+  root.appendChild(el('header',{},el('h1',{},'📊 متابعة المذاكرة',el('small',{id:'p-upd','class':'upd'},loadedAt?'آخر تحديث: '+clock(loadedAt):'')),el('div',{},el('button',{'class':'btn soft',type:'button',id:'p-refresh',onclick:function(){load();}},'🔄 تحديث'),el('button',{'class':'btn',type:'button',id:'p-out',onclick:logout},'خروج'))));
   if(!k){root.appendChild(el('p',{'class':'wait'},'لا يوجد تقدّم بعد. يظهر كل طالب هنا بعد أن يفتح الموقع وهو مسجّل الدخول.'));return;}
   var cards=el('div',{'class':'kids'});kids.forEach(function(x){cards.appendChild(card(x));});root.appendChild(cards);
   if(!k.list.length){root.appendChild(el('p',{'class':'wait'},'لم يبدأ '+k.name+' أي نموذج بعد.'));return;}

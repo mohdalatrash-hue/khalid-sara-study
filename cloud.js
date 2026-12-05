@@ -126,11 +126,13 @@ function push(id,name){
     var snap=slim(p),seen={name:snap.name,subjects:snap.subjects};
     return write(CLOUD+id,JSON.stringify(snap)).then(function(){
       /* the child's own save already succeeded; a failed dashboard copy is retried at the next save */
-      return write(VIEW+snap.view,JSON.stringify(seen)).catch(function(){});
+      return write(VIEW+snap.view,JSON.stringify(seen)).catch(function(){viewStale=true;});
     });
   });
 }
-var chain=Promise.resolve(),timer=null,state='';
+var chain=Promise.resolve(),timer=null,state='',fails=0,viewStale=false;
+/* After a failed upload (offline, bad signal) try again by itself, a little later each time. */
+function retry(){fails++;if(fails>8)return;clearTimeout(timer);timer=setTimeout(function(){timer=null;sync();},Math.min(20000*Math.pow(2,fails-1),300000));}
 /* Every upload is pull → merge → push, so a failed or empty read can never overwrite the online copy. */
 function sync(){
   var u=user();if(!u)return Promise.resolve(false);
@@ -139,11 +141,11 @@ function sync(){
     return pull(u.id).then(function(cl){
       if(cl){S.set(pKey(u.id),merge(profile(u.id,u.name),cl));}
       return push(u.id,u.name);
-    }).then(function(){setState('ok');return true;},function(){setState('err');return false;});
+    }).then(function(){setState('ok');if(viewStale){viewStale=false;retry();}else fails=0;return true;},function(){setState('err');retry();return false;});
   });
   chain=job;return job;
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(function(){timer=null;sync();},1500);}
+function schedule(){fails=0;clearTimeout(timer);timer=setTimeout(function(){timer=null;sync();},1500);}
 function setState(s){state=s;var el=document.getElementById('ks-sync');if(el)el.textContent=s==='local'?'💾 محفوظ على هذا الجهاز':s==='ok'?'☁ محفوظ أونلاين':s==='err'?'⚠ الحفظ أونلاين غير متاح الآن، تقدّمك محفوظ على هذا الجهاز':'';}
 
 /* ---------- UI ---------- */
@@ -371,6 +373,6 @@ sync().then(function(){
   if(kind==='multiply'){var q=document.getElementById('homeScreen');if(q&&q.classList.contains('active')){window.load();try{renderHome();}catch(e){}}}
   records(u);
 });
-window.addEventListener('online',sync);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&timer){clearTimeout(timer);timer=null;sync();}});
+window.addEventListener('online',function(){if(user()){fails=0;sync();}});
 })();
