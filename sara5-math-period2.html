@@ -155,7 +155,7 @@
 <!-- ===== بنك الأسئلة في sara5-math-period2.questions.js — عدّل ذلك الملف لإضافة/تغيير الأسئلة ===== -->
 <script src="config.js"></script>
 <script src="analytics.js"></script>
-<script src="sara5-math-period2.questions.js?v=20261127a"></script>
+<script src="sara5-math-period2.questions.js?v=20261205b"></script>
 <script>
 const STORAGE_KEY = "sara5_math_period2_attempts";
 const SUBJECT_KEY = "s5-math-period2";
@@ -433,6 +433,5 @@ function saveHistory(a){var p=loadProgress();p.attempts=a;if(typeof studentName!
 function confirmReset(){if(confirm('هل تريدين إعادة الاختبار من البداية؟'))startQuiz();}
 function clearHistory(){if(confirm('مسح تقرير وليّ الأمر المحفوظ؟')){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(STORAGE_KEY+'_v2');show('intro');try{renderFormStatus();}catch(e){};}}
 </script>
-<script src="cloud.js"></script>
 </body>
 </html>
