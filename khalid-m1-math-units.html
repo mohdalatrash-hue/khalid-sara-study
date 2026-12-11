@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>منصّة الوحدات الإنجليزية — الصف الأول المتوسط (الرياضيات)</title>
+<!-- خالد — الرياضيات — الفصل ٤ (٤-٣): تحويل الوحدات الإنجليزية. العلاقات والقواعد من الكتاب (ص ١٥٠–١٥١). -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap');
+  h1,h2,h3,h4{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-weight:800;letter-spacing:.2px;margin:.3em 0;}
+  :root{--teal:#2f8f86;--navy:#284b6d;--blue:#2f6fb0;--green:#2e8f72;--yellow:#e3c069;--red:#cf5b3f;--ink:#233042;--soft:#f3f7fb;--down:#e8791d;--up:#2f6fb0;}
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Geeza Pro",sans-serif;color:var(--ink);font-size:17px;
+       background:linear-gradient(135deg,#eef2f7,#e8eef4 55%,#edf2f1);min-height:100vh;
+       padding:calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));}
+  button,select,input{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0);font-family:inherit;}
+  .wrap{max-width:820px;margin:0 auto;}
+  .back{display:inline-block;color:var(--blue);text-decoration:none;font-weight:bold;margin-bottom:6px;}
+  h1{font-size:1.55rem;text-align:center;margin:.1em 0;}
+  .sub{text-align:center;color:#6f7a93;margin:0 0 10px;}
+  .card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 12px 34px rgba(90,120,180,.20);margin-bottom:14px;}
+  .card h2{font-size:1.25rem;color:var(--navy);} .card h3{font-size:1.1rem;color:var(--navy);}
+  .tabs{display:flex;gap:6px;margin:8px 0 12px;position:sticky;top:0;z-index:5;background:linear-gradient(#eef2f7,#eef2f7cc);padding:6px 0;}
+  .tabs button{flex:1;border:none;border-radius:14px;padding:10px 4px;font-size:.98rem;font-weight:bold;background:#fff;color:var(--navy);box-shadow:0 3px 8px rgba(0,0,0,.08);cursor:pointer;}
+  .tabs button.on{background:linear-gradient(135deg,var(--blue),var(--green));color:#fff;}
+  .tabs button span{display:block;font-size:1.3rem;}
+  section.tab{display:none;} section.tab.on{display:block;animation:pop .25s;}
+  @keyframes pop{from{transform:translateY(6px);opacity:0;}to{transform:none;opacity:1;}}
+  .svg{width:100%;height:auto;display:block;margin:6px auto;max-width:560px;}
+  .svg text{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;}
+  .lead{background:#eef6ff;border:2px solid #bcd9f5;border-radius:16px;padding:12px 14px;line-height:1.9;}
+  .big{font-size:1.15rem;line-height:2;}
+  .down{color:var(--down);font-weight:bold;} .up{color:var(--up);font-weight:bold;}
+  .tag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:bold;font-size:.9rem;color:#fff;}
+  .tag.d{background:var(--down);} .tag.u{background:var(--up);} .tag.g{background:var(--green);}
+  .book{background:#fffaf0;border-right:5px solid var(--yellow);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.98rem;color:#5b4a15;line-height:1.8;}
+  .eq{font-size:1.25rem;font-weight:bold;direction:rtl;display:inline-block;}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.8em;line-height:1.15;font-style:normal;}
+  .fr i{font-style:normal;padding:0 3px;} .fr i:first-child{border-bottom:2px solid currentColor;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;} @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+  .rule{border:3px solid #e1ebf7;border-radius:20px;padding:14px;margin:12px 0;background:#fcfdff;}
+  .rule h3{display:flex;gap:8px;align-items:center;}
+  .rule .num{background:var(--navy);color:#fff;border-radius:50%;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex:none;}
+  .rule.d{border-color:#f8cfa6;background:#fffaf4;} .rule.u{border-color:#bcd5f1;background:#f6faff;}
+  .btn{border:none;border-radius:14px;padding:10px 16px;font-size:1.02rem;font-weight:bold;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--blue),var(--green));box-shadow:0 5px 12px rgba(47,111,176,.3);}
+  .btn.alt{background:#fff;color:var(--navy);border:3px solid #d6e2f1;box-shadow:none;}
+  .btn:active{transform:scale(.97);}
+  .stepper .st{display:none;background:#f5f9ff;border-radius:12px;padding:8px 12px;margin:6px 0;line-height:1.9;}
+  .stepper .st.on{display:block;animation:pop .3s;}
+  table.ref{width:100%;border-collapse:collapse;font-size:.98rem;} table.ref th,table.ref td{border:2px solid #dde8f5;padding:6px 8px;text-align:center;}
+  table.ref th{background:#eaf2fb;color:var(--navy);}
+  .sel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+  select,input.inp{font-size:1.15rem;padding:10px 12px;border-radius:12px;border:3px solid #dbe6f3;background:#fff;color:var(--ink);}
+  input.inp{width:100%;text-align:center;direction:ltr;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .chip{border:3px solid #dbe6f3;background:#fff;border-radius:999px;padding:6px 12px;font-weight:bold;color:var(--navy);cursor:pointer;font-size:.95rem;}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .resbox{background:linear-gradient(135deg,#e6f6ef,#e8f1fb);border-radius:18px;padding:14px;text-align:center;font-size:1.5rem;font-weight:bold;line-height:1.9;margin:10px 0;}
+  .hop{border-radius:14px;padding:10px 12px;margin:8px 0;line-height:1.9;border:2px solid;}
+  .hop.mul{background:#fff6ec;border-color:#f6c797;} .hop.div{background:#eef6ff;border-color:#b6d3f1;}
+  .hop .badge{display:inline-block;color:#fff;border-radius:999px;padding:1px 12px;font-weight:bold;margin-left:6px;font-size:.92rem;}
+  .hop.mul .badge{background:var(--down);} .hop.div .badge{background:var(--up);}
+  .fb{border-radius:16px;padding:12px 14px;margin-top:10px;line-height:1.9;display:none;}
+  .fb.show{display:block;animation:pop .25s;}
+  .fb.ok{background:#e3fbf1;border:2px solid var(--green);} .fb.no{background:#fff0f0;border:2px solid var(--red);} .fb.hintb{background:#fff7e3;border:2px solid #f0b840;}
+  .qtext{font-size:1.3rem;font-weight:bold;line-height:1.9;margin:6px 0;}
+  .opt{display:block;width:100%;text-align:right;background:var(--soft);border:3px solid #e1ebf7;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:1.1rem;color:var(--ink);cursor:pointer;}
+  .opt.correct{background:#d6f7ec;border-color:var(--green);} .opt.wrong{background:#ffe0e0;border-color:var(--red);}
+  .progress{height:12px;background:#e4ecf6;border-radius:999px;overflow:hidden;margin:6px 0;} .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));width:0;transition:width .4s;}
+  .stars{letter-spacing:2px;}
+  .hot{stroke-dasharray:7 6;animation:dash 1s linear infinite;} @keyframes dash{to{stroke-dashoffset:-26;}}
+  .rung{cursor:pointer;} .rung:hover rect{filter:brightness(1.05);}
+  .mini{font-size:.92rem;color:#6f7a93;}
+  details{margin-top:8px;} summary{cursor:pointer;font-weight:bold;color:var(--blue);}
+  .kp{display:flex;gap:6px;justify-content:center;margin:6px 0;} .kp button{border:3px solid #dbe6f3;background:#fff;border-radius:10px;padding:4px 16px;font-size:1.1rem;font-weight:bold;cursor:pointer;}
+  .shake{animation:shake .4s;} @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="khalid-m1-math-hub.html">⟵ الرجوع لصفحة الرياضيات</a>
+  <h1>📏 منصّة الوحدات الإنجليزية</h1>
+  <p class="sub">افهم · شاهد · جرّب · تدرّب — كل قاعدة بالرسم والمثال</p>
+  <nav class="tabs" id="tabs">
+    <button data-t="map" class="on"><span>🗺️</span>الخريطة</button>
+    <button data-t="rules"><span>📚</span>القوانين</button>
+    <button data-t="conv"><span>🎛️</span>المحوّل</button>
+    <button data-t="prac"><span>🏋️</span>التدريب</button>
+  </nav>
+
+  <section class="tab on" id="tab-map">
+    <div class="card">
+      <h2>🌟 الفكرة الكبيرة</h2>
+      <div class="lead big">كل وحدة لها <strong>حجم</strong>. عندما نقيس الشيء نفسه بوحدة <span class="down">أصغر</span> نحتاج <strong>عددًا أكبر</strong> منها، وعندما نقيسه بوحدة <span class="up">أكبر</span> نحتاج <strong>عددًا أقل</strong>.<br>
+      ولهذا: <span class="tag d">⬇️ من وحدة كبيرة إلى صغيرة → نضرب ×</span> <span class="tag u">⬆️ من صغيرة إلى كبيرة → نقسم ÷</span></div>
+      <div class="book">📖 من الكتاب (ص ١٥١): «يمكنك الضَّرب في هذه النسبة لتحوِّل من وحدة إلى أخرى أصغر منها.» وفي الصفحة نفسها: «للتَّحويل من وحدة إلى أخرى أكبر منها، نضرب في مقلوب النسبة المناسبة.»</div>
+    </div>
+    <div class="card">
+      <h2>🪜 سلّم الوحدات</h2>
+      <p class="mini">اضغط على وحدتين متتاليتين (الأولى ثم الثانية) لترى الطريق بينهما والعملية المطلوبة.</p>
+      <div class="grid2"><div><h3>📏 الطول</h3><div id="lad-len"></div></div><div><h3>⚖️ الوزن</h3><div id="lad-wt"></div></div></div>
+      <div id="mapAns" class="resbox" style="font-size:1.1rem;">اختر وحدة البداية من السلّم ⬆️</div>
+    </div>
+    <div class="card">
+      <h2>🔍 كم تساوي كل وحدة؟ (العلاقات الخمس)</h2>
+      <div class="book">📖 الكتاب (ص ١٥٠): ١ قدم = ١٢ بوصة ، ١ ياردة = ٣ أقدام ، ١ ميل = ٥٢٨٠ قدمًا ، ١ رطل = ١٦ أوقية ، ١ طن = ٢٠٠٠ رطل.</div>
+      <div class="grid2" id="relPics"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-rules"></section>
+
+  <section class="tab" id="tab-conv">
+    <div class="card">
+      <h2>🎛️ حوّل أي قياس وشاهد الخطوات</h2>
+      <div class="chips" id="cvCat"></div>
+      <label class="mini">العدد (يقبل ٣ أو ٢,٥ أو ٧ ٣/٤):</label>
+      <input class="inp" id="cvN" value="3" inputmode="text" autocomplete="off">
+      <div class="sel"><select id="cvFrom" style="flex:1"></select><button class="btn alt" id="cvSwap" title="تبديل">⇄</button><select id="cvTo" style="flex:1"></select></div>
+      <div id="cvOut"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-prac">
+    <div class="card">
+      <h2>🏋️ ميدان التدريب</h2>
+      <p class="mini">اختر مستوى. أسئلة جديدة بلا نهاية، وكل خطأ يأتيك معه تلميح ورسم. ⭐ مقابل كل ٥ إجابات صحيحة من المحاولة الأولى (حتى ٣ نجوم).</p>
+      <div class="chips" id="lvChips"></div>
+      <div class="progress"><i id="lvBar"></i></div>
+      <div id="lvInfo" class="mini"></div>
+    </div>
+    <div class="card" id="qCard"></div>
+  </section>
+</div>
+<script>
+/* ───────── أدوات أساسية ───────── */
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=s=>String(s).replace(/[0-9]/g,d=>AR[d]);
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* كسور */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function F(n,d){d=d===undefined?1:d;if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;return {n:n/g,d:d/g};}
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d), div=(a,b)=>F(a.n*b.d,a.d*b.n), add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d), sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d);
+const feq=(a,b)=>a.n===b.n&&a.d===b.d, fcmp=(a,b)=>a.n*b.d-b.n*a.d, isInt=f=>f.d===1, fnum=f=>f.n/f.d;
+function parse(s){
+  s=String(s).trim().replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[٫,]/g,'.').replace(/[‎‏]/g,'').replace(/\s+/g,' ');
+  if(/^\d{1,3}( \d{3})+$/.test(s)) s=s.replace(/ /g,'');
+  let m=s.match(/^(\d+) (\d+)\s*[\/⁄]\s*(\d+)$/); if(m&&+m[3]) return add(F(+m[1]),F(+m[2],+m[3]));
+  m=s.match(/^(\d+)\s*[\/⁄]\s*(\d+)$/); if(m&&+m[2]) return F(+m[1],+m[2]);
+  m=s.match(/^(\d+)(?:\.(\d{1,6}))?$/); if(m){ if(m[2]){const d=Math.pow(10,m[2].length);return F(+m[1]*d+ +m[2],d);} return F(+m[1]); }
+  return null;
+}
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const fmtInt=n=>ar(grp(String(n)));
+const fracHtml=(a,b)=>'<span class="fr"><i>'+ar(a)+'</i><i>'+ar(b)+'</i></span>';
+function toDec(f){let d=f.d;while(d%2===0)d/=2;while(d%5===0)d/=5;if(d!==1)return null;return ar(String(f.n/f.d).replace('.',','));}
+function fmt(f,withDec){
+  if(f.d===1) return fmtInt(f.n);
+  const w=Math.floor(f.n/f.d), r=f.n-w*f.d;
+  let s=(w?fmtInt(w)+' ':'')+fracHtml(r,f.d);
+  const dec=toDec(f); return (withDec&&dec)? s+' <small>(= '+dec+')</small>' : s;
+}
+/* الوحدات */
+const U={
+  in:{s:'بوصة',d:'بوصتان',p:'بوصات',a:'بوصة',em:'🔹'},
+  ft:{s:'قدم',d:'قدمان',p:'أقدام',a:'قدمًا',em:'🦶'},
+  yd:{s:'ياردة',d:'ياردتان',p:'ياردات',a:'ياردة',em:'🟩'},
+  mi:{s:'ميل',d:'ميلان',p:'أميال',a:'ميلًا',em:'🛣️'},
+  oz:{s:'أوقية',d:'أوقيتان',p:'أوقيات',a:'أوقية',em:'🍬'},
+  lb:{s:'رطل',d:'رطلان',p:'أرطال',a:'رطلًا',em:'📦'},
+  ton:{s:'طن',d:'طنان',p:'أطنان',a:'طنًّا',em:'🚛'}
+};
+function uname(u,f){
+  if(!isInt(f)){const w=Math.floor(fnum(f));return (w>=3&&w<=10)?U[u].p:U[u].s;}
+  const n=f.n; if(n===1)return U[u].s; if(n===2)return U[u].d; if(n>=3&&n<=10)return U[u].p; return U[u].a;
+}
+const qty=(f,u)=>fmt(f)+' '+uname(u,f);
+const CAT={
+  len:{name:'الطول',em:'📏',order:['mi','yd','ft','in'],edges:[['in','ft',12],['ft','yd',3],['ft','mi',5280]],w:{mi:230,yd:190,ft:150,in:110},col:{mi:'#dfe9fb',yd:'#dff3e6',ft:'#fff1cf',in:'#fde3e3'}},
+  wt:{name:'الوزن',em:'⚖️',order:['ton','lb','oz'],edges:[['oz','lb',16],['lb','ton',2000]],w:{ton:230,lb:180,oz:130},col:{ton:'#dfe9fb',lb:'#fff1cf',oz:'#fde3e3'}}
+};
+function catOf(u){return CAT.len.order.includes(u)?'len':'wt';}
+function edgeInfo(sm,bg){const c=CAT[catOf(sm)];const e=c.edges.find(x=>x[0]===sm&&x[1]===bg);return e?e[2]:null;}
+function convPath(cat,from,to){
+  const C=CAT[cat],adj={};
+  C.edges.forEach(([sm,bg,k])=>{(adj[sm]=adj[sm]||[]).push({to:bg,op:'div',k});(adj[bg]=adj[bg]||[]).push({to:sm,op:'mul',k});});
+  const q=[[from,[]]],seen={};seen[from]=1;
+  while(q.length){const [u,p]=q.shift();if(u===to)return p;(adj[u]||[]).forEach(e=>{if(!seen[e.to]){seen[e.to]=1;q.push([e.to,p.concat([{from:u,to:e.to,op:e.op,k:e.k}])]);}});}
+  return [];
+}
+function runConv(from,to,n){
+  const cat=catOf(from);let v=n;
+  const hops=convPath(cat,from,to).map(h=>{const before=v;v=h.op==='mul'?mul(v,F(h.k)):div(v,F(h.k));return Object.assign({},h,{before,after:v});});
+  return {cat,hops,result:v};
+}
+/* اختبار مستقل: التحويل عبر الوحدة الأصغر */
+const BASE={in:1,ft:12,yd:36,mi:63360,oz:1,lb:16,ton:32000};
+function convBase(from,to,n){return mul(n,F(BASE[from],BASE[to]));}
+/* شرح قفزة واحدة */
+function hopHtml(h){
+  const big=h.op==='mul'?h.from:h.to, small=h.op==='mul'?h.to:h.from;
+  const rel='١ '+U[big].s+' = '+fmtInt(h.k)+' '+(h.k>=11?U[small].a:U[small].p);
+  if(h.op==='mul') return '<div class="hop mul"><span class="badge">⬇️ نضرب</span>الانتقال من '+U[h.from].s+' (كبيرة) إلى '+U[h.to].s+' (أصغر) ← <span class="eq">'+rel+'</span><br><span class="eq">'+fmt(h.before)+' × '+fmtInt(h.k)+' = '+fmt(h.after,true)+'</span> '+uname(h.to,h.after)+'</div>';
+  return '<div class="hop div"><span class="badge">⬆️ نقسم</span>الانتقال من '+U[h.from].s+' (صغيرة) إلى '+U[h.to].s+' (أكبر) ← <span class="eq">'+rel+'</span><br><span class="eq">'+fmt(h.before)+' ÷ '+fmtInt(h.k)+' = '+fmt(h.after,true)+'</span> '+uname(h.to,h.after)+' <span class="mini">(القسمة على '+fmtInt(h.k)+' = الضرب في '+fracHtml(1,h.k)+')</span></div>';
+}
+/* ───────── رسومات ───────── */
+const T=(x,y,s,o)=>{o=o||{};return '<text x="'+x+'" y="'+y+'" direction="'+(o.dir||'rtl')+'" text-anchor="'+(o.a||'middle')+'" font-size="'+(o.s||15)+'" fill="'+(o.c||'#233042')+'" font-weight="'+(o.w||'bold')+'">'+s+'</text>';};
+const SV=(w,h,inner)=>'<svg class="svg" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+function ladder(cat,hops,id,selU){
+  hops=hops||[];const C=CAT[cat],ord=C.order,n=ord.length,gap=96,top=22,W=470,cx=170,H=top+(n-1)*gap+40+14;
+  const idx=u=>ord.indexOf(u),ytop=u=>top+idx(u)*gap,ymid=u=>ytop(u)+20;
+  const hotU={};hops.forEach(h=>{hotU[h.from]=1;hotU[h.to]=1;});if(selU)hotU[selU]=1;
+  const dir={};hops.forEach(h=>{const sm=h.op==='mul'?h.to:h.from,bg=h.op==='mul'?h.from:h.to;dir[sm+'-'+bg]=h.op==='mul'?'down':'up';});
+  const has=hops.length>0;
+  let s='<defs><marker id="mO'+id+'" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8791d"/></marker><marker id="mB'+id+'" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f6fb0"/></marker></defs>';
+  C.edges.forEach(([sm,bg,k])=>{
+    const key=sm+'-'+bg,d=dir[key],adj=Math.abs(idx(sm)-idx(bg))===1;
+    const dimD=has&&d!=='down',dimU=has&&d!=='up';
+    if(adj){
+      const y1=ytop(bg)+40,y2=ytop(sm),ym=(y1+y2)/2;
+      s+='<line x1="'+(cx-48)+'" y1="'+(y1+2)+'" x2="'+(cx-48)+'" y2="'+(y2-4)+'" stroke="#e8791d" stroke-width="'+(d==='down'?5:3)+'" marker-end="url(#mO'+id+')" opacity="'+(dimD?.25:1)+'" class="'+(d==='down'?'hot':'')+'"/>';
+      s+=T(cx-66,ym+7,'× '+ar(k),{a:'end',c:'#e8791d',s:21,dir:'ltr'});
+      s+='<line x1="'+(cx+48)+'" y1="'+(y2-2)+'" x2="'+(cx+48)+'" y2="'+(y1+4)+'" stroke="#2f6fb0" stroke-width="'+(d==='up'?5:3)+'" marker-end="url(#mB'+id+')" opacity="'+(dimU?.25:1)+'" class="'+(d==='up'?'hot':'')+'"/>';
+      s+=T(cx+66,ym+7,'÷ '+ar(k),{a:'start',c:'#2f6fb0',s:21,dir:'ltr'});
+    }else{
+      const y0=ymid(bg),y2=ymid(sm),x0=cx+C.w[bg]/2,x2=cx+C.w[sm]/2+4;
+      const down='M '+x0+' '+y0+' C '+(x0+90)+' '+y0+' '+(x2+90)+' '+y2+' '+x2+' '+y2;
+      const up='M '+x2+' '+(y2-10)+' C '+(x2+80)+' '+(y2-10)+' '+(x0+80)+' '+(y0+10)+' '+(x0+4)+' '+(y0+10);
+      s+='<path d="'+down+'" fill="none" stroke="#e8791d" stroke-width="'+(d==='down'?5:3)+'" marker-end="url(#mO'+id+')" opacity="'+(dimD?.25:1)+'" class="'+(d==='down'?'hot':'')+'"/>';
+      s+='<path d="'+up+'" fill="none" stroke="#2f6fb0" stroke-width="'+(d==='up'?5:3)+'" marker-end="url(#mB'+id+')" opacity="'+(dimU?.25:1)+'" class="'+(d==='up'?'hot':'')+'"/>';
+      s+=T(x0+132,(y0+y2)/2-4,'× '+ar(k),{c:'#e8791d',s:21,dir:'ltr'})+T(x0+132,(y0+y2)/2+22,'÷ '+ar(k),{c:'#2f6fb0',s:21,dir:'ltr'});
+    }
+  });
+  ord.forEach(u=>{
+    const w=C.w[u],x=cx-w/2,hot=hotU[u];
+    s+='<g class="rung" data-u="'+u+'"><rect x="'+x+'" y="'+ytop(u)+'" width="'+w+'" height="40" rx="12" fill="'+C.col[u]+'" stroke="'+(hot?'#284b6d':'#9db4cf')+'" stroke-width="'+(hot?5:2)+'" opacity="'+(has&&!hot?.55:1)+'"/>'+T(cx,ytop(u)+27,U[u].s,{s:21})+'</g>';
+  });
+  return SV(W,H,s);
+}
+/* مجموعات المربعات: g صناديق، كل صندوق فيه f مربعًا */
+function groupsSvg(g,f,bigU,smallU){
+  const cols=f<=4?f:(f<=8?4:(f<=12?6:8)),rows=Math.ceil(f/cols),c=13,gp=3,bw=cols*(c+gp)+10,bh=rows*(c+gp)+34,sp=10;
+  const tw=g*(bw+sp)-sp; if(tw>700) return '';
+  let s='';
+  for(let i=0;i<g;i++){
+    const x=i*(bw+sp);
+    s+='<rect x="'+x+'" y="4" width="'+bw+'" height="'+bh+'" rx="10" fill="#fff8e6" stroke="#d6a52e" stroke-width="2.5"/>'+T(x+bw/2,22,'١ '+U[bigU].s,{s:13,c:'#7a5b00'});
+    for(let j=0;j<f;j++){const r=Math.floor(j/cols),cc=j%cols;s+='<rect x="'+(x+7+cc*(c+gp))+'" y="'+(30+r*(c+gp))+'" width="'+c+'" height="'+c+'" rx="3" fill="#7ec8a9" stroke="#2e8f72"/>';}
+  }
+  s+=T(tw/2,bh+24,'كل صندوق = '+ar(f)+' '+(f>=3&&f<=10?U[smallU].p:U[smallU].a),{s:14,c:'#2e8f72'});
+  return SV(Math.max(tw+8,260),bh+34,s.replace(/<svg/,'<svg'));
+}
+function illus(h){
+  const bigU=h.op==='mul'?h.from:h.to,smallU=h.op==='mul'?h.to:h.from;
+  const gc=h.op==='mul'?h.before:h.after; if(!isInt(gc)||gc.n<1||gc.n>8||h.k>16) return '';
+  return groupsSvg(gc.n,h.k,bigU,smallU);
+}
+/* رسوم العلاقات */
+function rulerSvg(rulers){
+  const w=22,pw=12*w;let s='';
+  for(let r=0;r<rulers;r++){const x0=10,y0=r*76+4;
+    s+='<rect x="'+x0+'" y="'+(y0+22)+'" width="'+pw+'" height="36" rx="6" fill="#ffe9a8" stroke="#c9a227" stroke-width="2"/>';
+    for(let i=0;i<=12;i++){const x=x0+i*w;s+='<line x1="'+x+'" x2="'+x+'" y1="'+(y0+22)+'" y2="'+(y0+(i%12?36:44))+'" stroke="#7a5b00" stroke-width="2"/>';if(i>0)s+=T(x0+(i-.5)*w,y0+52,ar(i),{s:11,w:600});}
+    s+=T(x0+pw/2,y0+14,'١ قدم = ١٢ بوصة',{s:14,c:'#284b6d'});
+  }
+  const h=rulers*76+30;
+  return SV(pw+20,h,s+T((pw+20)/2,h-8,rulers===1?'١ قدم = ١٢ بوصة':'٣ أقدام = ١ ياردة = ٣٦ بوصة',{s:15,c:'#e8791d'}));
+}
+function poundSvg(){
+  let s='<rect x="40" y="10" width="106" height="106" rx="12" fill="#fff8e6" stroke="#d6a52e" stroke-width="3"/>';
+  for(let i=0;i<16;i++){s+='<rect x="'+(52+(i%4)*24)+'" y="'+(22+Math.floor(i/4)*24)+'" width="20" height="20" rx="4" fill="#7ec8a9" stroke="#2e8f72"/>';}
+  s+=T(93,134,'١ رطل = ١٦ أوقية',{s:15,c:'#e8791d'})+T(220,50,'📦',{s:34})+T(220,92,'= ١٦ 🍬',{s:20});
+  return SV(300,146,s);
+}
+function tonSvg(){
+  let s='<rect x="20" y="30" width="140" height="64" rx="8" fill="#dfe9fb" stroke="#2f6fb0" stroke-width="3"/><rect x="164" y="48" width="56" height="46" rx="8" fill="#c8dcf5" stroke="#2f6fb0" stroke-width="3"/><circle cx="60" cy="100" r="13" fill="#444"/><circle cx="190" cy="100" r="13" fill="#444"/>';
+  s+=T(90,68,'١ طن',{s:20,c:'#284b6d'})+T(120,134,'١ طن = ٢٠٠٠ رطل',{s:15,c:'#e8791d'});
+  return SV(260,146,s);
+}
+function mileSvg(){
+  let s='<rect x="10" y="50" width="400" height="26" rx="6" fill="#9aa6b5"/><line x1="16" y1="63" x2="404" y2="63" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>';
+  s+=T(30,40,'🚩',{s:22})+T(390,40,'🏁',{s:22})+T(210,34,'١ ميل',{s:17,c:'#284b6d'});
+  s+='<path d="M20 90 h380" stroke="#284b6d" stroke-width="2.5"/>'+T(210,116,'١ ميل = ٥٢٨٠ قدمًا (= ١٧٦٠ ياردة)',{s:15,c:'#e8791d'});
+  return SV(420,128,s);
+}
+/* ───────── التبويبات ───────── */
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+b.dataset.t));
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+/* ───────── الخريطة ───────── */
+const mapSel={u:null};
+function drawMapLadders(hops,cat,selU){
+  ['len','wt'].forEach(c=>{ $('lad-'+c).innerHTML=ladder(c,(c===cat)?hops:[],'m'+c,(c===cat)?selU:null); });
+  document.querySelectorAll('#tab-map .rung').forEach(g=>g.addEventListener('click',()=>mapClick(g.dataset.u)));
+}
+function mapClick(u){
+  const cat=catOf(u);
+  if(!mapSel.u||catOf(mapSel.u)!==cat||mapSel.u===u){
+    mapSel.u=(mapSel.u===u)?null:u;
+    drawMapLadders([],cat,mapSel.u);
+    $('mapAns').innerHTML=mapSel.u?('بدأتَ من <strong>'+U[u].s+'</strong> — اختر الوحدة الثانية على السلّم نفسه 👆'):'اختر وحدة البداية من السلّم ⬆️';
+    return;
+  }
+  const r=runConv(mapSel.u,u,F(1));
+  drawMapLadders(r.hops,cat,null);
+  $('mapAns').innerHTML='<div class="eq" style="font-size:1.4rem">١ '+U[mapSel.u].s+' = '+fmt(r.result,true)+' '+uname(u,r.result)+'</div>'+r.hops.map(hopHtml).join('')+'<div class="mini">'+(r.hops.length>1?'الطريق فيه '+ar(r.hops.length)+' خطوات ← نمرّ بالقدم/الرطل ثم نكمل.':'خطوة واحدة فقط.')+'</div>';
+  mapSel.u=null;
+}
+drawMapLadders([],null,null);
+$('relPics').innerHTML=
+  '<div><h3>🦶 ١ قدم = ١٢ بوصة</h3>'+rulerSvg(1)+'</div>'+
+  '<div><h3>🟩 ١ ياردة = ٣ أقدام</h3>'+rulerSvg(3)+'</div>'+
+  '<div><h3>🛣️ ١ ميل = ٥٢٨٠ قدمًا</h3>'+mileSvg()+'</div>'+
+  '<div><h3>📦 ١ رطل = ١٦ أوقية</h3>'+poundSvg()+'</div>'+
+  '<div><h3>🚛 ١ طن = ٢٠٠٠ رطل</h3>'+tonSvg()+'</div>';
+/* ───────── القوانين ───────── */
+function stepper(id,steps,extra){
+  return '<div class="stepper" id="'+id+'">'+steps.map(s=>'<div class="st">'+s+'</div>').join('')+(extra?'<div class="st">'+extra+'</div>':'')+'<button class="btn" data-next="'+id+'">▶ شاهد الحل خطوة خطوة</button> <button class="btn alt" data-reset="'+id+'" style="display:none">↺ من البداية</button></div>';
+}
+function refTable(){
+  const rows=[['mi','ft'],['mi','yd'],['mi','in'],['yd','ft'],['yd','in'],['ft','in'],['ton','lb'],['ton','oz'],['lb','oz']];
+  const given={'mi-ft':1,'yd-ft':1,'ft-in':1,'ton-lb':1,'lb-oz':1};
+  return '<table class="ref"><tr><th>الوحدة الكبيرة</th><th>الوحدة الصغيرة</th><th class="down">⬇️ اضرب في</th><th class="up">⬆️ اقسم على</th></tr>'+rows.map(([b,s])=>{
+    const k=fnum(convBase(b,s,F(1)));const g=given[b+'-'+s];
+    return '<tr><td>١ '+U[b].s+'</td><td>'+U[s].s+(g?'':' <span class="mini">(بخطوتين)</span>')+'</td><td><strong>'+fmtInt(k)+'</strong>'+(g?' ⭐':'')+'</td><td><strong>'+fmtInt(k)+'</strong></td></tr>';
+  }).join('')+'</table><p class="mini">⭐ = علاقة معطاة في الكتاب (ص ١٥٠). والباقي نحصل عليه بخطوتين (مثال: ١ ياردة = ٣ × ١٢ = ٣٦ بوصة).</p>';
+}
+function buildRules(){
+  const e1=runConv('lb','oz',F(3)),e2=runConv('ft','yd',F(18)),e3=runConv('yd','in',F(2)),e6=runConv('mi','ft',F(2)),e7=runConv('in','ft',F(30)),e8=runConv('mi','yd',F(2));
+  const mixed=F(31,4); // 7 3/4
+  let h='';
+  h+='<div class="card"><h2>📋 ورقة القوانين في صفحة واحدة</h2><div class="lead big">'+
+   '<strong>١.</strong> احفظ العلاقات الخمس: <span class="eq">١ قدم = ١٢ بوصة</span> · <span class="eq">١ ياردة = ٣ أقدام</span> · <span class="eq">١ ميل = ٥٢٨٠ قدمًا</span> · <span class="eq">١ رطل = ١٦ أوقية</span> · <span class="eq">١ طن = ٢٠٠٠ رطل</span><br>'+
+   '<strong>٢.</strong> اسأل نفسك: <em>هل الوحدة المطلوبة أصغر أم أكبر؟</em><br>'+
+   '<strong>٣.</strong> <span class="tag d">أصغر ⬇️ ← اضرب ×</span> (يزيد العدد) &nbsp; <span class="tag u">أكبر ⬆️ ← اقسم ÷</span> (يقلّ العدد)<br>'+
+   '<strong>٤.</strong> إن لم توجد علاقة مباشرة فاعبر بالمحطة: <strong>القدم</strong> في الطول، و<strong>الرطل</strong> في الوزن.<br>'+
+   '<strong>٥.</strong> الأعداد الكسرية: حوّلها إلى عدد عشري أو اضرب كل جزء على حدة.<br>'+
+   '<strong>٦.</strong> تحقّق: هل الناتج أكبر/أصغر كما توقّعت؟</div></div>';
+  h+='<div class="card"><h2>🔢 جدول كل التحويلات</h2>'+refTable()+'</div>';
+  h+='<div class="rule d"><h3><span class="num">١</span> من وحدة كبيرة إلى أصغر ⬇️ نضرب</h3>'+
+    '<div class="book">📖 (ص ١٥١): «يمكنك الضَّرب في هذه النسبة لتحوِّل من وحدة إلى أخرى أصغر منها.»</div>'+
+    '<p><strong>مثال:</strong> ٣ أرطال = ؟ أوقية</p>'+
+    stepper('s1',['١) العلاقة: <span class="eq">١ رطل = ١٦ أوقية</span>','٢) الرطل <strong>أكبر</strong> من الأوقية، فنريد وحدة <strong>أصغر</strong> ← نضرب','٣) <span class="eq">٣ × ١٦ = ٤٨</span>','✅ الجواب: <strong>٤٨ أوقية</strong>'],groupsSvg(3,16,'lb','oz'))+'</div>';
+  h+='<div class="rule u"><h3><span class="num">٢</span> من وحدة صغيرة إلى أكبر ⬆️ نقسم</h3>'+
+    '<div class="book">📖 (ص ١٥١): «للتَّحويل من وحدة إلى أخرى أكبر منها، نضرب في مقلوب النسبة المناسبة.»</div>'+
+    '<p>الضرب في المقلوب = القسمة. فالضرب في '+fracHtml(1,3)+' يساوي القسمة على ٣.</p><p><strong>مثال:</strong> ١٨ قدمًا = ؟ ياردة</p>'+
+    stepper('s2',['١) العلاقة: <span class="eq">١ ياردة = ٣ أقدام</span>','٢) الياردة <strong>أكبر</strong> من القدم، فنريد وحدة <strong>أكبر</strong> ← نقسم على ٣ (أو نضرب في '+fracHtml(1,3)+')','٣) <span class="eq">١٨ ÷ ٣ = ٦</span>','✅ الجواب: <strong>٦ ياردات</strong>'],groupsSvg(6,3,'yd','ft'))+'</div>';
+  h+='<div class="rule"><h3><span class="num">٣</span> كيف أعرف: أضرب أم أقسم؟</h3>'+
+    '<div class="big">اسأل: <strong>أيّ الوحدتين أكبر؟</strong><br>• انتقلتُ إلى وحدة <span class="down">أصغر</span> ← صارت القطع <em>أكثر</em> ← <span class="down">نضرب</span>.<br>• انتقلتُ إلى وحدة <span class="up">أكبر</span> ← صارت القطع <em>أقل</em> ← <span class="up">نقسم</span>.</div>'+
+    SV(420,96,'<rect x="20" y="14" width="110" height="64" rx="10" fill="#fff8e6" stroke="#d6a52e" stroke-width="3"/>'+T(75,54,'١ رطل',{s:18})+T(165,52,'=',{s:26})+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(190+(i%8)*26)+'" y="'+(i<8?24:24)+'" width="22" height="22" rx="4" fill="#7ec8a9" stroke="#2e8f72"/>').join('')+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(190+(i%8)*26)+'" y="52" width="22" height="22" rx="4" fill="#7ec8a9" stroke="#2e8f72"/>').join('')+T(300,92,'الوحدة الصغيرة: عددها أكثر',{s:13,c:'#2e8f72'}))+'</div>';
+  h+='<div class="rule"><h3><span class="num">٤</span> أكثر من خطوة: نمرّ بالمحطة 🚉</h3><p>لا توجد علاقة مباشرة بين الياردة والبوصة، فنمرّ بالقدم: <span class="eq">ياردة ← قدم ← بوصة</span>.</p>'+
+    '<p><strong>مثال:</strong> ٢ ياردة = ؟ بوصة</p>'+
+    stepper('s4',['١) ياردة ← قدم: <span class="eq">٢ × ٣ = ٦ أقدام</span>','٢) قدم ← بوصة: <span class="eq">٦ × ١٢ = ٧٢ بوصة</span>','✅ الجواب: <strong>٧٢ بوصة</strong>. <span class="mini">(اختصار: ١ ياردة = ٣٦ بوصة ← ٢ × ٣٦ = ٧٢)</span>'],ladder('len',e3.hops,'r4'))+'</div>';
+  h+='<div class="rule d"><h3><span class="num">٥</span> الميل والقدم 🛣️</h3><p><strong>مثال:</strong> ٢ ميل = ؟ قدم، ثم ٢ ميل = ؟ ياردة</p>'+
+    stepper('s5',['١) <span class="eq">١ ميل = ٥٢٨٠ قدمًا</span> ← <span class="eq">٢ × ٥٢٨٠ = ١٠٥٦٠ قدمًا</span>','٢) للياردات: نقسم الأقدام على ٣ ← <span class="eq">١٠٥٦٠ ÷ ٣ = ٣٥٢٠ ياردة</span>','✅ ٢ ميل = ١٠٥٦٠ قدمًا = ٣٥٢٠ ياردة'],ladder('len',e8.hops,'r5'))+'</div>';
+  h+='<div class="rule d"><h3><span class="num">٦</span> الأعداد الكسرية</h3><p><strong>مثال:</strong> ٧ '+fracHtml(3,4)+' أرطال = ؟ أوقية</p>'+
+    stepper('s6',['<strong>الطريقة الأولى (نجزّئ):</strong> ٧ أرطال × ١٦ = ١١٢ أوقية، و '+fracHtml(3,4)+' رطل × ١٦ = ١٢ أوقية','نجمع: ١١٢ + ١٢ = ١٢٤','<strong>الطريقة الثانية (عشري):</strong> ٧ '+fracHtml(3,4)+' = ٧,٧٥ ← <span class="eq">٧,٧٥ × ١٦ = ١٢٤</span>','✅ الجواب: <strong>١٢٤ أوقية</strong> (الطريقتان تعطيان الناتج نفسه)'],groupsSvg(7,16,'lb','oz')?'<div class="mini">كل رطل = ١٦ أوقية، فهذه ٧ أرطال كاملة + ثلاثة أرباع رطل.</div>':'')+'</div>';
+  h+='<div class="rule u"><h3><span class="num">٧</span> الناتج ليس عددًا صحيحًا؟</h3><p>لا بأس! قد يكون كسرًا أو عددًا عشريًّا.</p><p><strong>مثال:</strong> ٣٠ بوصة = ؟ قدم</p>'+
+    stepper('s7',['١) <span class="eq">١ قدم = ١٢ بوصة</span> والقدم أكبر ← نقسم','٢) <span class="eq">٣٠ ÷ ١٢ = ٢,٥</span> (أو ٢ '+fracHtml(1,2)+')','✅ الجواب: <strong>٢,٥ قدم</strong> — قدمان ونصف'],'')+'</div>';
+  h+='<div class="rule"><h3><span class="num">٨</span> تحقّق من إجابتك ✔️</h3><div class="big">① <strong>الاتجاه:</strong> إلى وحدة أصغر؟ يجب أن يكبر العدد. إلى أكبر؟ يجب أن يصغر.<br>② <strong>العكس:</strong> أعد التحويل بالعملية المعاكسة، فإذا عدتَ للعدد الأول فجوابك صحيح.<br>③ <strong>الخطوات:</strong> هل مررتَ بكل محطة؟</div></div>';
+  h+='<div class="card"><h2>⚠️ أخطاء شائعة</h2><div class="big">❌ <strong>عكس العملية:</strong> ضربتَ بدل أن تقسم. اسأل: هل الناتج كبير أم صغير؟<br>❌ <strong>خلط ١٢ مع ١٦:</strong> الطول يستعمل ١٢ و٣ و٥٢٨٠، والوزن يستعمل ١٦ و٢٠٠٠.<br>❌ <strong>نسيان الخطوة الثانية</strong> عند الانتقال من الياردة إلى البوصة.<br>💡 <em>حيلة للحفظ:</em> ١٢ بوصة كعدد أشهر السنة، و١٦ أوقية = مربع ٤ × ٤ في الرسم.</div></div>';
+  $('tab-rules').innerHTML=h;
+}
+buildRules();
+document.addEventListener('click',e=>{
+  const nx=e.target.closest('[data-next]'),rs=e.target.closest('[data-reset]');
+  if(nx){const box=$(nx.dataset.next),sts=box.querySelectorAll('.st:not(.on)');if(sts.length){sts[0].classList.add('on');}if(box.querySelectorAll('.st:not(.on)').length===0){nx.style.display='none';box.querySelector('[data-reset]').style.display='';}}
+  if(rs){const box=$(rs.dataset.reset);box.querySelectorAll('.st').forEach(x=>x.classList.remove('on'));box.querySelector('[data-next]').style.display='';rs.style.display='none';}
+});
+/* ───────── المحوّل ───────── */
+const cv={cat:'len'};
+function cvFill(){
+  const C=CAT[cv.cat];
+  $('cvCat').innerHTML=Object.keys(CAT).map(k=>'<button class="chip'+(k===cv.cat?' on':'')+'" data-c="'+k+'">'+CAT[k].em+' '+CAT[k].name+'</button>').join('');
+  const opts=C.order.map(u=>'<option value="'+u+'">'+U[u].s+'</option>').join('');
+  $('cvFrom').innerHTML=opts;$('cvTo').innerHTML=opts;
+  $('cvFrom').value=cv.cat==='len'?'ft':'lb';$('cvTo').value=cv.cat==='len'?'in':'oz';
+  cvRun();
+}
+function cvRun(){
+  const n=parse($('cvN').value),from=$('cvFrom').value,to=$('cvTo').value,out=$('cvOut');
+  if(!n){out.innerHTML='<div class="fb hintb show">اكتب عددًا مثل ٣ أو ٢,٥ أو ٧ ٣/٤ 🙂</div>';return;}
+  if(n.n===0){out.innerHTML='<div class="fb hintb show">الصفر يبقى صفرًا 😄 جرّب عددًا آخر.</div>';return;}
+  if(from===to){out.innerHTML='<div class="resbox">'+qty(n,from)+' = '+qty(n,to)+'<br><span class="mini">اخترتَ الوحدة نفسها!</span></div>';return;}
+  const r=runConv(from,to,n),dirDown=r.hops[0].op==='mul'&&r.hops.every(h=>h.op==='mul'),dirUp=r.hops.every(h=>h.op==='div');
+  let h='<div class="resbox">'+qty(n,from)+' = '+fmt(r.result,true)+' '+uname(to,r.result)+'</div>';
+  h+='<div class="mini" style="text-align:center">'+(dirDown?'⬇️ انتقلنا إلى وحدة أصغر ← العدد صار أكبر':(dirUp?'⬆️ انتقلنا إلى وحدة أكبر ← العدد صار أقل':''))+'</div>';
+  h+=ladder(cv.cat,r.hops,'cv');
+  h+=r.hops.map(hopHtml).join('');
+  const ill=r.hops.map(illus).filter(Boolean);
+  if(ill.length) h+='<h3>🧩 شاهدها بالمربعات</h3>'+ill.join('');
+  out.innerHTML=h;
+}
+$('cvCat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cv.cat=b.dataset.c;cvFill();}});
+$('cvN').addEventListener('input',cvRun);$('cvFrom').addEventListener('change',cvRun);$('cvTo').addEventListener('change',cvRun);
+$('cvSwap').addEventListener('click',()=>{const a=$('cvFrom').value;$('cvFrom').value=$('cvTo').value;$('cvTo').value=a;cvRun();});
+cvFill();
+/* ───────── التدريب ───────── */
+const ALLE=[].concat(CAT.len.edges,CAT.wt.edges);
+const NAMES=[{n:'خالد',m:1},{n:'سلمان',m:1},{n:'عمر',m:1},{n:'سارة',f:1},{n:'ليلى',f:1},{n:'ريم',f:1}];
+const vb=(nm,m,f)=>nm.m?m:f;
+function mkConv(from,to,n,extra){
+  const r=runConv(from,to,n);
+  return {kind:'fill',cat:r.cat,from:from,to:to,n:n,ans:r.result,hops:r.hops,
+    html:'<div class="qtext">حوّل '+qty(n,from)+' إلى '+U[to].p+':<br><span class="eq">'+qty(n,from)+' = ( ؟ ) '+U[to].s+'</span></div>',extra:extra||''};
+}
+function gL1(){const e=pick(ALLE),k=e[2],n=k<=16?rnd(2,12):(k===2000?rnd(2,9):rnd(2,5));return mkConv(e[1],e[0],F(n));}
+function gL2(){const e=pick(ALLE),k=e[2],m=k<=16?rnd(2,9):(k===2000?rnd(2,6):rnd(1,3));return mkConv(e[0],e[1],F(k*m));}
+function gL3(){
+  const e=pick(ALLE),k=e[2],down=Math.random()<.5,from=down?e[1]:e[0],to=down?e[0]:e[1],n=F(rnd(2,9));
+  const r=runConv(from,to,n),cat=r.cat,other=ALLE.filter(x=>catOf(x[0])===cat&&x[2]!==k).map(x=>x[2]);
+  if(Math.random()<.5){
+    const k2=pick(other),good=(down?'اضرب':'اقسم')+' في '+(down?'':'')+fmtInt(k),O=(op,kk)=>(op==='m'?'اضرب في ':'اقسم على ')+fmtInt(kk);
+    const goodT=O(down?'m':'d',k);
+    const opts=shuffle([goodT,O(down?'d':'m',k),O(down?'m':'d',k2),O(down?'d':'m',k2)]);
+    return {kind:'mcq',cat:cat,from:from,to:to,n:n,hops:r.hops,opts:opts,correct:opts.indexOf(goodT),
+      html:'<div class="qtext">لتحويل '+qty(n,from)+' إلى '+U[to].p+' نفعل:</div>',extra:'',tipwrong:'تذكّر: ١ '+U[e[1]].s+' = '+fmtInt(k)+' '+U[e[0]].p+'. والانتقال إلى وحدة '+(down?'أصغر':'أكبر')+' يعني أن '+(down?'نضرب':'نقسم')+'.'};
+  }
+  const oBig='أكبر من '+fmtInt(n.n),oSmall='أصغر من '+fmtInt(n.n),oEq='يساوي '+fmtInt(n.n);
+  const opts=[oBig,oSmall,oEq],goodT=down?oBig:oSmall;
+  return {kind:'mcq',cat:cat,from:from,to:to,n:n,hops:r.hops,opts:opts,correct:opts.indexOf(goodT),
+    html:'<div class="qtext">من غير حساب! عند تحويل '+qty(n,from)+' إلى '+U[to].p+' يكون العدد الجديد:</div>',extra:'',
+    tipwrong:'اسأل: هل الـ'+U[to].s+' أصغر من الـ'+U[from].s+'؟ '+(down?'نعم، فنحتاج عددًا أكبر منها لنملأ المقدار نفسه.':'لا، هي أكبر، فنحتاج عددًا أقل منها.')};
+}
+function gL4(){
+  const o=pick([['yd','in',()=>rnd(2,8)],['in','yd',()=>36*rnd(1,6)],['mi','yd',()=>rnd(2,4)],['yd','mi',()=>1760*rnd(1,3)],['ton','oz',()=>rnd(1,3)],['oz','ton',()=>32000*rnd(1,3)]]);
+  return mkConv(o[0],o[1],F(o[2]()));
+}
+function gL5(){
+  if(Math.random()<.55){
+    const o=pick([['ft','in',[2,3,4,6],9],['yd','ft',[3],9],['lb','oz',[2,4,8],9],['ton','lb',[2,4,5,8],6],['mi','ft',[2,4,5,8,10],3]]);
+    const b=pick(o[2]),a=rnd(1,b-1),w=rnd(1,o[3]);
+    const q=mkConv(o[0],o[1],F(w*b+a,b));q.frac=1;return q;
+  }
+  const o=pick([['in','ft',()=>{let n;do{n=3*rnd(1,16);}while(n%12===0);return n;}],['oz','lb',()=>{let n;do{n=rnd(5,60);}while(n%16===0);return n;}],['lb','ton',()=>{let n;do{n=500*rnd(1,19);}while(n%2000===0);return n;}]]);
+  const q=mkConv(o[0],o[1],F(o[2]()));q.frac=1;return q;
+}
+function gL6(){
+  const P=pick(NAMES),nm=P.n,t=rnd(1,12);
+  const simple=(from,to,n,txt)=>{const q=mkConv(from,to,F(n));q.html='<div class="qtext">'+txt+'</div><div class="mini">اكتب الجواب كعدد.</div>';return q;};
+  if(t===1){const n=rnd(2,9);return simple('lb','oz',n,vb(P,'حمل ','حملت ')+nm+' حقيبة وزنها '+qty(F(n),'lb')+'. كم أوقية وزنها؟');}
+  if(t===2){const n=rnd(2,9);return simple('ton','lb',n,'تحمل شاحنة '+qty(F(n),'ton')+' من الرمل. كم رطلًا تحمل؟');}
+  if(t===3){const n=rnd(2,5);return simple('mi','ft',n,vb(P,'ركض ','ركضت ')+nm+' مسافة '+qty(F(n),'mi')+'. كم قدمًا '+vb(P,'ركض؟','ركضت؟'));}
+  if(t===4){const n=3*rnd(3,14);return simple('ft','yd',n,'مع '+nm+' قماش طوله '+qty(F(n),'ft')+'. كم ياردة طوله؟');}
+  if(t===5){const n=12*rnd(2,9);return simple('in','ft',n,'طول لوح خشب '+qty(F(n),'in')+'. كم قدمًا طوله؟');}
+  if(t===6){const n=16*rnd(2,9);return simple('oz','lb',n,'يزن كيس أرز '+qty(F(n),'oz')+'. كم رطلًا يزن؟');}
+  if(t===7){const n=rnd(3,15);return simple('yd','ft',n,'طول ممر الحديقة '+qty(F(n),'yd')+'. كم قدمًا طوله؟');}
+  if(t===8){
+    const a=rnd(3,8),b=rnd(2,3*a-2),q=mkConv('yd','ft',F(a));q.ans=F(3*a-b);
+    q.html='<div class="qtext">مع '+nm+' حبل طوله '+qty(F(a),'yd')+'، '+vb(P,'قصّ ','قصّت ')+'منه '+qty(F(b),'ft')+'. كم قدمًا بقي؟</div>';
+    q.extra='<div class="hop div" style="background:#f4fbf6;border-color:#a8dcc0">ثم نطرح: <span class="eq">'+fmtInt(3*a)+' − '+fmtInt(b)+' = '+fmtInt(3*a-b)+'</span> قدمًا بقيت.</div>';q.noDiag=1;return q;}
+  if(t===9){
+    const a=rnd(2,6),b=rnd(3,15),q=mkConv('lb','oz',F(a));q.ans=F(16*a+b);
+    q.html='<div class="qtext">وزن صندوق '+qty(F(a),'lb')+'، وأضيفت إليه '+qty(F(b),'oz')+'. كم أوقية الوزن الكلي؟</div>';
+    q.extra='<div class="hop div" style="background:#f4fbf6;border-color:#a8dcc0">ثم نجمع: <span class="eq">'+fmtInt(16*a)+' + '+fmtInt(b)+' = '+fmtInt(16*a+b)+'</span> أوقية.</div>';q.noDiag=1;return q;}
+  if(t===10){
+    const a=rnd(2,6),b=rnd(2,9),q=mkConv('yd','ft',F(a));q.ans=F(3*a+b);
+    q.html='<div class="qtext">'+vb(P,'اشترى ','اشترت ')+nm+' شريطًا طوله '+qty(F(a),'yd')+' ثم قطعة أخرى طولها '+qty(F(b),'ft')+'. كم قدمًا '+vb(P,'اشترى','اشترت')+' في المجموع؟</div>';
+    q.extra='<div class="hop div" style="background:#f4fbf6;border-color:#a8dcc0">ثم نجمع: <span class="eq">'+fmtInt(3*a)+' + '+fmtInt(b)+' = '+fmtInt(3*a+b)+'</span> قدمًا.</div>';q.noDiag=1;return q;}
+  if(t===11){
+    const a=rnd(3,9);let b;do{b=rnd(Math.max(1,3*a-5),3*a+5);}while(b===3*a&&Math.random()<.8);
+    const q=mkConv('yd','ft',F(a)),good=(3*a>b)?0:((3*a<b)?1:2),o1=qty(F(a),'yd'),o2=qty(F(b),'ft');
+    q.kind='mcq';q.opts=[o1,o2,'متساويان'];q.correct=good;
+    q.html='<div class="qtext">أيهما أطول: '+o1+' أم '+o2+'؟</div>';
+    q.extra='<div class="hop div" style="background:#f4fbf6;border-color:#a8dcc0">نقارن بوحدة واحدة (الأقدام): <span class="eq">'+fmtInt(3*a)+'</span> قدمًا مقابل <span class="eq">'+fmtInt(b)+'</span> قدمًا ← '+(good===2?'متساويان':'الأطول: '+q.opts[good])+'.</div>';q.tipwrong='حوّل أحدهما إلى وحدة الآخر ثم قارن.';return q;}
+  const a=rnd(3,9);let b;do{b=rnd(Math.max(1,16*a-9),16*a+9);}while(b===16*a&&Math.random()<.8);
+  const q=mkConv('lb','oz',F(a)),good=(16*a>b)?0:((16*a<b)?1:2),o1=qty(F(a),'lb'),o2=qty(F(b),'oz');
+  q.kind='mcq';q.opts=[o1,o2,'متساويان'];q.correct=good;
+  q.html='<div class="qtext">أيهما أثقل: '+o1+' أم '+o2+'؟</div>';
+  q.extra='<div class="hop div" style="background:#f4fbf6;border-color:#a8dcc0">نقارن بوحدة واحدة (الأوقيات): <span class="eq">'+fmtInt(16*a)+'</span> أوقية مقابل <span class="eq">'+fmtInt(b)+'</span> أوقية ← '+(good===2?'متساويان':'الأثقل: '+q.opts[good])+'.</div>';q.tipwrong='حوّل أحدهما إلى وحدة الآخر ثم قارن.';return q;
+}
+function gL7(){return pick([gL1,gL2,gL4,gL5,gL6,gL6,gL3])();}
+const LV=[
+  {id:1,name:'⬇️ كبير ← صغير',gen:gL1,tip:'اضرب في العلاقة'},
+  {id:2,name:'⬆️ صغير ← كبير',gen:gL2,tip:'اقسم على العلاقة'},
+  {id:3,name:'🤔 ماذا أفعل؟',gen:gL3,tip:'اختر العملية'},
+  {id:4,name:'🚉 خطوتان',gen:gL4,tip:'مرّ بالمحطة'},
+  {id:5,name:'½ كسور',gen:gL5,tip:'كسور وعشري'},
+  {id:6,name:'📖 مسائل',gen:gL6,tip:'مسائل كلامية'},
+  {id:7,name:'🏆 التحدي',gen:gL7,tip:'كل الأنواع'}
+];
+/* التقدّم */
+const SK='khalid_m1_units_v1';
+let prog={};try{prog=JSON.parse(localStorage.getItem(SK)||'{}')||{};}catch(e){prog={};}
+const saveProg=()=>{try{localStorage.setItem(SK,JSON.stringify(prog));}catch(e){}};
+const lvp=id=>prog[id]||(prog[id]={c:0,t:0});
+const starsOf=id=>Math.min(3,Math.floor(lvp(id).c/5));
+const S={lv:1,q:null,att:0,done:false,count:0};
+function drawChips(){
+  $('lvChips').innerHTML=LV.map(l=>'<button class="chip'+(l.id===S.lv?' on':'')+'" data-l="'+l.id+'">'+l.name+' <span class="stars">'+'⭐'.repeat(starsOf(l.id))+'</span></button>').join('');
+  const p=lvp(S.lv),st=starsOf(S.lv);
+  $('lvBar').style.width=(st>=3?100:(p.c%5)/5*100)+'%';
+  $('lvInfo').innerHTML='✔️ صحيحة من أول محاولة: <strong>'+ar(p.c)+'</strong> من '+ar(p.t)+' سؤالًا'+(st>=3?' — 🏅 أتقنتَ هذا المستوى!':' — الباقي للنجمة التالية: '+ar(5-(p.c%5)));
+}
+$('lvChips').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){S.lv=+b.dataset.l;newQ();}});
+function relLines(q){
+  return q.hops.map(h=>{const big=h.op==='mul'?h.from:h.to,sm=h.op==='mul'?h.to:h.from;return '١ '+U[big].s+' = '+fmtInt(h.k)+' '+(h.k>=11?U[sm].a:U[sm].p);}).join(' ، ');
+}
+function dirText(q){
+  return q.hops.map(h=>'من '+U[h.from].s+' إلى '+U[h.to].s+': '+(h.op==='mul'?'الوحدة الهدف <span class="down">أصغر</span> ← <span class="down">اضرب</span> (يكبر العدد)':'الوحدة الهدف <span class="up">أكبر</span> ← <span class="up">اقسم</span> (يصغر العدد)')).join('<br>');
+}
+function solHtml(q){
+  let s=q.hops.map(hopHtml).join('')+(q.extra||'');
+  s+=ladder(q.cat,q.hops,'sol'+(++S.count));
+  const il=q.hops.map(illus).filter(Boolean);if(il.length)s+='<div class="mini">🧩 الرسم بالمربعات:</div>'+il.join('');
+  return s;
+}
+function diagnose(q,u){
+  if(q.noDiag||!q.hops.length||!q.n)return '';
+  let v=q.n;q.hops.forEach(h=>{v=h.op==='mul'?div(v,F(h.k)):mul(v,F(h.k));});
+  if(feq(u,v))return '🔄 يبدو أنك <strong>عكستَ العملية</strong>: '+(q.hops.every(h=>h.op==='mul')?'نحن ننتقل إلى وحدة أصغر فنضرب، لا نقسم.':'نحن ننتقل إلى وحدة أكبر فنقسم، لا نضرب.');
+  if(q.hops.length>1&&feq(u,q.hops[0].after))return '🚉 هذه نتيجة <strong>الخطوة الأولى فقط</strong>. بقيت خطوة أخرى للوصول إلى '+U[q.to].s+'.';
+  if(feq(u,q.n))return '🤔 العدد لم يتغيّر! الوحدتان مختلفتان، فلا بد أن يتغيّر العدد.';
+  return '';
+}
+function newQ(){
+  S.q=LV[S.lv-1].gen();S.att=0;S.done=false;drawChips();renderQ();
+}
+function renderQ(){
+  const q=S.q,L=LV[S.lv-1];let h='<div class="mini">'+L.name+' — '+L.tip+'</div>'+q.html;
+  if(q.kind==='fill'){
+    h+='<input class="inp" id="ansIn" placeholder="'+(q.frac?'مثال: ٢,٥ أو ٥/٢ أو ٢ ١/٢':'اكتب الجواب هنا')+'" inputmode="text" autocomplete="off">';
+    if(q.frac)h+='<div class="kp"><button data-k="/">/</button><button data-k=" ">␣</button><button data-k=",">,</button></div>';
+    h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="chk" style="flex:1">تحقّق ✅</button><button class="btn alt" id="hintBtn">💡 تلميح</button></div>';
+  }else{
+    h+=q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'">'+o+'</button>').join('')+'<button class="btn alt" id="hintBtn" style="margin-top:6px">💡 تلميح</button>';
+  }
+  h+='<div class="fb" id="fb"></div><div id="hintBox"></div><div style="margin-top:10px"><button class="btn" id="nextQ" style="display:none;width:100%">السؤال التالي ➡️</button></div>';
+  $('qCard').innerHTML=h;
+  const inp=$('ansIn');if(inp){inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});}
+}
+function showFb(cls,html){const f=$('fb');f.className='fb show '+cls;f.innerHTML=html;}
+function finish(first){
+  S.done=true;const p=lvp(S.lv);p.t++;if(first)p.c++;saveProg();drawChips();
+  $('nextQ').style.display='';const i=$('ansIn');if(i)i.disabled=true;const c=$('chk');if(c)c.disabled=true;
+}
+function wrongFlow(q,diag){
+  S.att++;
+  if(S.att===1){
+    showFb('no','❌ ليست صحيحة — لا بأس، جرّب مرة أخرى! '+(diag?'<br>'+diag:'')+'<br>'+(q.tipwrong||('💡 '+(q.hops.length?dirText(q):''))));
+    $('qCard').classList.add('shake');setTimeout(()=>$('qCard').classList.remove('shake'),450);
+    $('hintBox').innerHTML=ladder(q.cat,q.hops,'h'+(++S.count));
+  }else{
+    const ans=q.kind==='fill'?fmt(q.ans,true):q.opts[q.correct];
+    showFb('no','❌ ليست صحيحة. الجواب: <strong>'+ans+'</strong><br>هيا نفهم الحل معًا:'+solHtml(q));
+    $('hintBox').innerHTML='';finish(false);
+  }
+}
+function okFlow(q){
+  const first=S.att===0;
+  showFb('ok','✅ '+pick(['أحسنت!','ممتاز!','رائع!','صح 👏','إجابة ذكية!'])+(first?'':' (بعد المحاولة)')+'<details><summary>كيف نحلّها؟</summary>'+solHtml(q)+'</details>');
+  $('hintBox').innerHTML='';finish(first);
+}
+function check(){
+  const q=S.q;if(S.done)return;
+  const u=parse($('ansIn').value);
+  if(!u){showFb('hintb','اكتب جوابك كعدد (مثل ٤٨ أو ٢,٥ أو ٥/٢) 🙂');return;}
+  if(feq(u,q.ans))okFlow(q);else wrongFlow(q,diagnose(q,u));
+}
+document.addEventListener('click',e=>{
+  if(!$('tab-prac').classList.contains('on'))return;
+  const q=S.q;if(!q)return;
+  if(e.target.closest('#chk'))check();
+  const k=e.target.closest('[data-k]');if(k){const i=$('ansIn');if(i&&!i.disabled){i.value+=k.dataset.k;i.focus();}}
+  if(e.target.closest('#hintBtn')){
+    $('hintBox').innerHTML='<div class="fb hintb show">💡 <strong>تلميح:</strong> '+relLines(q)+'<br>'+(q.hops.length?dirText(q):'')+'</div>'+ladder(q.cat,q.hops,'h'+(++S.count));
+  }
+  const o=e.target.closest('.opt');
+  if(o&&!S.done&&!o.classList.contains('wrong')){
+    const i=+o.dataset.i;
+    if(i===q.correct){o.classList.add('correct');okFlow(q);}
+    else{o.classList.add('wrong');wrongFlow(q,'');}
+  }
+  if(e.target.closest('#nextQ'))newQ();
+});
+/* نقطة اختبار للمطوّر */
+window.UNITS_TEST={F,parse,runConv,convBase,feq,gens:{gL1,gL2,gL3,gL4,gL5,gL6,gL7},LV,fmt,newQ,S};
+drawChips();newQ();
+</script>
+<script src="config.js"></script>
+<script src="analytics.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
