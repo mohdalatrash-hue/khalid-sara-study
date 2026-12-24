@@ -179,7 +179,7 @@
 <!-- ===== بنك الأسئلة في khalid-m1-english-final.questions.js — عدّل ذلك الملف لإضافة/تغيير الأسئلة ===== -->
 <script src="config.js"></script>
 <script src="analytics.js"></script>
-<script src="khalid-m1-english-final.questions.js?v=20261224a"></script>
+<script src="khalid-m1-english-final.questions.js?v=20261224b"></script>
 <script>
 const STORAGE_KEY = "khalid_m1_english_final_attempts";
 const SUBJECT_KEY = "m1-english-final";
@@ -191,7 +191,7 @@ let i=0, score=0, answered=false, startTime=0, perUnit={}, perType={}, wrongItem
 const ARDIG=s=>String(s).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const norm=s=>(s||"").toString().toLowerCase().replace(/[‎‏؜‪-‮⁦-⁩]/g,'').replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[’‘`´ʼ′]/g,"'").replace(/[‐-―−]/g,'-').replace(/\s+/g,' ').trim().replace(/[\s.!?؟۔]+$/,'');
 /* نص خالٍ من الوسوم لتقرير وليّ الأمر: الرسوم تُحذف */
-function _plain(h){return String(h||'').replace(/<div class="figbox">[\s\S]*?<\/svg><\/div>/g,' [رسم] ').replace(/<\/(div|li)>|<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();}
+function _plain(h){return String(h||'').replace(/<div class="en passage"[^>]*>[\s\S]*?<\/div>/g,' [النص] ').replace(/<div class="figbox">[\s\S]*?<\/svg><\/div>/g,' [رسم] ').replace(/<\/(div|li)>|<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();}
 /* لا تحويل آليًّا للشرطة المائلة في هذه الصفحة */
 function _frac(s){return s;}
 
