@@ -250,7 +250,7 @@ function coverage(k){
   Object.keys(CAT).forEach(function(page){var p=pageInfo(page);if(p.grade!==grade||!SUBJ[p.sk])return;
     Object.keys(CAT[page].sets).forEach(function(f){var x=CAT[page].sets[f];if(x.all)return;
       var si=setInfo(page,f,''),type=si.type||p.type;if(filter.type&&type!==filter.type)return;
-      var key=p.course+' — '+TYPES[type],g=by[key]||(by[key]={n:0,d:0,units:{}}),u=g.units[x.g]||(g.units[x.g]={n:0,d:0});
+      var key=p.course+' — '+(page==='khalid-m1-math-hard'?'صعب مركزي (قائمة مستقلة)':TYPES[type]),g=by[key]||(by[key]={n:0,d:0,units:{}}),u=g.units[x.g]||(g.units[x.g]={n:0,d:0});
       g.n++;u.n++;if(done[page+'|'+f]){g.d++;u.d++;}});});
   var keys=Object.keys(by).sort(function(a,b){return by[b].d/by[b].n-by[a].d/by[a].n||a.localeCompare(b,'ar');});
   if(!keys.length)box.appendChild(el('p',{'class':'wait'},'لا توجد نماذج بهذا الاختيار.'));
